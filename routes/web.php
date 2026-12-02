@@ -57,3 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/profile', \App\Livewire\Dashboard\Profile::class)->name('profile');
     Route::get('/dashboard/password', \App\Livewire\Dashboard\Password::class)->name('dashboard.password');
 });
+
+// Payment callback (online gateway returns here after the bank)
+Route::get('/payment/callback/{order}', fn (\App\Models\Order $order) => app(\App\Services\PaymentManager::class)->verify($order))
+    ->name('payment.callback');

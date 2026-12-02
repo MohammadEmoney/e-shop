@@ -15,6 +15,7 @@ use App\Livewire\Admin\Options\Index as OptionIndex;
 use App\Livewire\Admin\Orders\Index as OrderIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductIndex;
+use App\Livewire\Admin\PaymentSettings;
 use App\Livewire\Admin\Settings\Index as SettingIndex;
 use Illuminate\Support\Facades\Route;
 
@@ -125,4 +126,7 @@ Route::prefix('admin')
         Route::get('settings', SettingIndex::class)
             ->middleware('permission:settings.view,admin')
             ->name('settings');
+        Route::get('payment-settings', PaymentSettings::class)
+            ->middleware('permission:settings.view,admin')
+            ->name('settings.payments');
     });

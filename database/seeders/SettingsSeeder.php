@@ -25,6 +25,8 @@ class SettingsSeeder extends Seeder
             ['key' => 'address', 'value' => 'تهران، خیابان آزادی، پلاک ۱', 'group' => 'contact'],
             ['key' => 'shipping_cost', 'value' => '45000', 'group' => 'shipping'],
             ['key' => 'free_shipping_threshold', 'value' => '2000000', 'group' => 'shipping'],
+            ['key' => 'payment_methods', 'value' => '["online","card_to_card","cod"]', 'group' => 'payments'],
+            ['key' => 'default_online_bank', 'value' => 'zarinpal', 'group' => 'payments'],
         ];
     }
 
