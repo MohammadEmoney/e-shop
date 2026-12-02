@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Commentable;
 use App\Models\Concerns\InteractsWithMediaCollections;
 use Database\Factories\BlogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,9 +24,10 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 #[Fillable(['title', 'slug', 'excerpt', 'content', 'is_published', 'published_at'])]
 class Blog extends Model implements HasMedia
 {
+    use Commentable;
+
     /** @use HasFactory<BlogFactory> */
     use HasFactory;
-
     use InteractsWithMedia;
     use InteractsWithMediaCollections;
 

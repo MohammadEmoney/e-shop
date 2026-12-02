@@ -38,4 +38,12 @@ class Admin extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Get the admin's initials (fallback for comment avatars).
+     */
+    public function initials(): string
+    {
+        return mb_substr($this->name ?? 'A', 0, 1);
+    }
 }

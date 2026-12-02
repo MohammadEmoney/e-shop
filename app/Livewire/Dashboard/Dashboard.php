@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Livewire\Dashboard;
+
+use Livewire\Component;
+
+class Dashboard extends Component
+{
+    public function logout(): void
+    {
+        auth('web')->logout();
+        $this->redirectRoute('home');
+    }
+
+    public function render(): string
+    {
+        return 'livewire.dashboard.dashboard';
+    }
+}

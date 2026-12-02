@@ -181,6 +181,8 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
+        $images = $this->productImages();
+
         foreach ($this->products() as $index => $data) {
             $category = Category::query()->where('name', $data['category'])->firstOrFail();
 
@@ -195,6 +197,7 @@ class ProductSeeder extends Seeder
                     'stock' => $data['stock'],
                     'short_description' => $data['short_description'],
                     'description' => $data['description'],
+                    'image' => '/img/products/'.$images[$index % count($images)],
                     'sku' => 'SKU-'.str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT),
                     'is_active' => true,
                     'is_featured' => $index % 3 === 0,
@@ -223,5 +226,48 @@ class ProductSeeder extends Seeder
                 );
             }
         }
+    }
+
+    /**
+     * Template product image filenames used to assign an image to each seed.
+     *
+     * @return list<string>
+     */
+    protected function productImages(): array
+    {
+        return [
+            'card-item1.jpg',
+            'card-item2.jpg',
+            'card-item3.jpg',
+            'card-item4.jpg',
+            'card-item5.jpg',
+            'card-item6.jpg',
+            'card-item7.jpg',
+            'card-item8.jpg',
+            'card-item9.jpg',
+            'card-item10.jpg',
+            'card-image1.jpg',
+            'card-image2.jpg',
+            'card-image3.jpg',
+            'card-image4.jpg',
+            'card-image5.jpg',
+            'card-image6.jpg',
+            'card-large-item1.jpg',
+            'card-large-item2.jpg',
+            'card-large-item3.jpg',
+            'card-large-item4.jpg',
+            'card-large-item5.jpg',
+            'card-large-item6.jpg',
+            'card-large-item7.jpg',
+            'card-large-item8.jpg',
+            'card-large-item9.jpg',
+            'card-large-item10.jpg',
+            'card-large-item11.jpg',
+            'card-large-item12.jpg',
+            'collection-item1.jpg',
+            'collection-item2.jpg',
+            'single-product-item1.jpg',
+            'summary-item1.jpg',
+        ];
     }
 }

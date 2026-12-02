@@ -12,6 +12,7 @@ use App\Models\ProductAttributeValue;
 use App\Models\ProductOption;
 use App\Models\ProductOptionValue;
 use Database\Seeders\AdminSeeder;
+use Database\Seeders\OptionSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Livewire\Livewire;
 
@@ -138,12 +139,10 @@ it('generates and saves option-based variants with unique slugs on the product f
         ->set('category_id', $category->id)
         ->set('description', 'توضیحات محصول')
         ->set('price', 100000)
+        ->set('compare_at_price', 150000)
         ->set('stock', 1)
         ->set('is_active', true)
-        ->set('selectedOptions', [
-            $size->id => [$s->id, $m->id, $l->id],
-            $color->id => [$blue->id, $white->id],
-        ])
+        ->set('selectedOptions', [$s->id, $m->id, $l->id, $blue->id, $white->id])
         ->set('selectedAttributeValues', [$cotton->id])
         ->call('generateVariants')
         ->call('save')
@@ -155,8 +154,17 @@ it('generates and saves option-based variants with unique slugs on the product f
         ->and($product->variants()->count())->toBe(6)
         ->and($product->attributeValues()->pluck('product_attribute_values.id')->all())->toBe([$cotton->id]);
 
-    // Every variant carries the main price and default stock.
-    expect($product->variants()->pluck('price')->all())->each->toBe(100000);
+    // Every variant inherits the main price, the main discount and default qty = 1.
+    expect($product->variants()->pluck('price')->all())->each->toBe(100000)
+        ->and($product->variants()->pluck('compare_at_price')->all())->each->toBe(150000)
+        ->and($product->variants()->pluck('stock')->all())->each->toBe(1);
+
+    // Variant names combine the product name with the chosen option values.
+    expect($product->variants()->where('slug', 'm-blue-girls-shirt')->value('name'))
+        ->toBe('پیراهن دخترانه - متوسط / آبی');
+
+    // The main product stock becomes the sum of the generated variant quantities (6 x 1).
+    expect($product->stock)->toBe(6);
 
     // Variant slugs combine the option slugs with the product slug (unique).
     // Order: size first (selected first), then color.
@@ -182,4 +190,85 @@ it('generates and saves option-based variants with unique slugs on the product f
     expect(count($optionValueIds))->toBe(2)
         ->and($variant->optionValues()->pluck('product_option_id')->sort()->values()->all())
         ->toBe([$size->id, $color->id]);
+});
+
+it('requires the product name and a variant price when generating variants', function () {
+    $category = Category::factory()->create();
+    $size = ProductOption::factory()->create();
+    $s = ProductOptionValue::factory()->create(['product_option_id' => $size->id]);
+    $category->options()->attach([$size->id]);
+
+    // No product name -> generateVariants reports a validation error.
+    Livewire::actingAs(admin(), 'admin')
+        ->test(ProductForm::class)
+        ->set('name', '')
+        ->set('slug', 'no-name')
+        ->set('category_id', $category->id)
+        ->set('description', 'desc')
+        ->set('price', 1000)
+        ->set('selectedOptions', [$s->id])
+        ->call('generateVariants')
+        ->assertHasErrors('name');
+
+    // With a name but an empty variant price -> saving is rejected.
+    Livewire::actingAs(admin(), 'admin')
+        ->test(ProductForm::class)
+        ->set('name', 'پیراهن')
+        ->set('slug', 'pirahan')
+        ->set('category_id', $category->id)
+        ->set('description', 'desc')
+        ->set('price', 1000)
+        ->set('selectedOptions', [$s->id])
+        ->call('generateVariants')
+        ->set('generatedVariants.0.price', '')
+        ->call('save')
+        ->assertHasErrors('generatedVariants.0.price');
+});
+
+it('exposes the category options/attributes to the product form and resets on category change', function () {
+    $category = Category::factory()->create();
+
+    $size = ProductOption::factory()->create();
+    $sizeValue = ProductOptionValue::factory()->create(['product_option_id' => $size->id]);
+    $color = ProductOption::factory()->create();
+    $material = ProductAttribute::factory()->create();
+    $materialValue = ProductAttributeValue::factory()->create(['product_attribute_id' => $material->id]);
+    $category->options()->attach([$size->id, $color->id]);
+    $category->attributes()->attach([$material->id]);
+
+    $component = Livewire::actingAs(admin(), 'admin')
+        ->test(ProductForm::class)
+        ->set('category_id', $category->id);
+
+    // The computed getters resolve the category's options and attributes.
+    expect($component->get('productOptions')->pluck('id')->sort()->values()->all())->toBe([$size->id, $color->id])
+        ->and($component->get('productAttributes')->pluck('id')->all())->toBe([$material->id]);
+
+    // Pre-selecting some values, then changing category, clears them (updatedCategoryId fires).
+    $otherCategory = Category::factory()->create();
+    $component
+        ->set('selectedOptions', [$sizeValue->id])
+        ->set('selectedAttributeValues', [$materialValue->id])
+        ->set('category_id', $otherCategory->id)
+        ->assertSet('selectedOptions', [])
+        ->assertSet('selectedAttributeValues', [])
+        ->assertSet('generatedVariants', []);
+});
+
+it('seeds the base color, size and material options with their values', function () {
+    $this->seed(OptionSeeder::class);
+
+    $color = ProductOption::query()->where('slug', 'color')->first();
+    $size = ProductOption::query()->where('slug', 'size')->first();
+    $material = ProductOption::query()->where('slug', 'material')->first();
+
+    expect($color)->not->toBeNull()
+        ->and($color->type)->toBe(ProductOption::TYPE_COLOR)
+        ->and($color->values()->count())->toBeGreaterThanOrEqual(40)
+        ->and($size)->not->toBeNull()
+        ->and($size->type)->toBe(ProductOption::TYPE_SELECT)
+        ->and($size->values()->count())->toBeGreaterThanOrEqual(15)
+        ->and($material)->not->toBeNull()
+        ->and($material->type)->toBe(ProductOption::TYPE_SELECT)
+        ->and($material->values()->count())->toBeGreaterThanOrEqual(30);
 });

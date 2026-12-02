@@ -34,6 +34,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'blogs' => ['blogs.view', 'blogs.create', 'blogs.edit', 'blogs.delete'],
             'admins' => ['admins.view', 'admins.create', 'admins.update', 'admins.delete'],
             'settings' => ['settings.view', 'settings.update'],
+            'comments' => ['comments.read'],
         ];
     }
 
@@ -55,6 +56,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'orders.view', 'orders.update_status',
                 'blogs.view', 'blogs.create', 'blogs.edit',
                 'settings.view',
+                'comments.read',
             ],
             'viewer' => [
                 'dashboard.view',
@@ -65,6 +67,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'orders.view',
                 'blogs.view',
                 'settings.view',
+                'comments.read',
             ],
         ];
     }

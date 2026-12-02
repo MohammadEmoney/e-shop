@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             RolesAndPermissionsSeeder::class,
             CategorySeeder::class,
+            OptionSeeder::class,
             ProductSeeder::class,
             ProductVariantSeeder::class,
             SettingsSeeder::class,

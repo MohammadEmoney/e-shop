@@ -8,20 +8,14 @@ use Illuminate\Support\Facades\Log;
 /**
  * Generates and verifies OTP codes for phone-based customer authentication.
  *
- * Codes are stored (hashed) in the otp_codes table. In production, send the
- * plaintext code via a Persian SMS provider (Kavenegar, Ghasedak, ...). In
- * development the plaintext code is logged so tests/local flows can use it.
+ * Codes are stored (hashed) in the otp_codes table. Delivery uses the sms.ir
+ * SmsService; when no credentials are configured the code is logged so local
+ * flows can still be exercised.
  */
 class OtpService
 {
-    /**
-     * How long (in minutes) a code remains valid.
-     */
     public const TTL_MINUTES = 5;
 
-    /**
-     * Maximum verification attempts before a code is invalidated.
-     */
     public const MAX_ATTEMPTS = 5;
 
     /**
@@ -29,7 +23,6 @@ class OtpService
      */
     public function send(string $phone): string
     {
-        // Invalidate any previously unused codes for this phone.
         OtpCode::query()
             ->where('phone', $phone)
             ->whereNull('used_at')
@@ -50,9 +43,7 @@ class OtpService
     }
 
     /**
-     * Verify a code submitted by the user.
-     *
-     * @return bool true when the code is valid and not yet consumed
+     * Verify a submitted code.
      */
     public function verify(string $phone, string $submitted): bool
     {
@@ -62,11 +53,7 @@ class OtpService
             ->latest('id')
             ->first();
 
-        if (! $otp) {
-            return false;
-        }
-
-        if (! $otp->isValid()) {
+        if (! $otp || ! $otp->isValid()) {
             return false;
         }
 
@@ -85,16 +72,18 @@ class OtpService
     }
 
     /**
-     * Deliver the plaintext code to the customer via SMS.
-     *
-     * In development this logs the code. Swap this for a Kavenegar/Ghasedak
-     * API call in production.
+     * Deliver the code via sms.ir; fall back to logging when not configured.
      */
     protected function deliver(string $phone, string $plain): void
     {
-        Log::info('OTP for '.$phone.' => '.$plain);
+        $sms = new SmsService(
+            config('services.smsir.username', ''),
+            config('services.smsir.password', ''),
+            config('services.smsir.line', ''),
+        );
 
-        // Production example (Ghasedak / Kavenegar):
-        // $api->sendSimple($phone, 'کد ورود شما: '.$plain);
+        if (! $sms->send($phone, 'کد ورود شما: '.$plain)) {
+            Log::info('OTP for '.$phone.' => '.$plain);
+        }
     }
 }

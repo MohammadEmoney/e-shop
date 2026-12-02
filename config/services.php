@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'smsir' => [
+        'username' => env('SMSIR_USERNAME'),
+        'password' => env('SMSIR_API_KEY'),
+        'line' => env('SMSIR_LINE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

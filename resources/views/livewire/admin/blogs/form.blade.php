@@ -64,9 +64,11 @@
         </div>
 
         <div class="mt-5">
-            <label class="mb-2.5 block text-sm font-medium text-dark">محتوا</label>
-            <textarea wire:model="content" rows="8"
-                      class="w-full rounded-lg border border-form-stroke bg-white px-5 py-3 text-sm outline-none focus:border-primary"></textarea>
+            <x-ckeditor
+                :model="'content'"
+                label="محتوا"
+                :height="400"
+            />
             @error('content') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
         </div>
 

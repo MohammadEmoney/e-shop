@@ -42,9 +42,11 @@
         </div>
 
         <div class="mt-5">
-            <label class="mb-2.5 block text-sm font-medium text-dark">توضیحات</label>
-            <textarea wire:model="description" rows="4"
-                      class="w-full rounded-lg border border-form-stroke bg-white px-5 py-3 text-sm outline-none focus:border-primary"></textarea>
+            <x-ckeditor
+                :model="'description'"
+                label="توضیحات"
+                :height="250"
+            />
             @error('description') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
         </div>
 

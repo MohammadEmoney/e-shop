@@ -57,14 +57,14 @@ class Form extends Component
     /**
      * Variant drafts for the product form.
      *
-     * @var array<int, array{id: int|null, name: string, sku: string|null, price: int, stock: int, is_active: bool, slug: string|null, option_value_ids: array<int>|null}>
+     * @var array<int, array{id: int|null, name: string, sku: string|null, price: int, compare_at_price: int|null, stock: int, is_active: bool, slug: string|null, option_value_ids: array<int>|null}>
      */
     public array $variants = [];
 
     /**
-     * Selected option values grouped by option id, used to generate variants.
+     * Selected option value ids used to generate variants (flat list).
      *
-     * @var array<int, array<int>>
+     * @var array<int>
      */
     public array $selectedOptions = [];
 
@@ -78,7 +78,7 @@ class Form extends Component
     /**
      * Variant drafts generated from the selected options.
      *
-     * @var list<array{name: string, slug: string, price: int, stock: int, is_active: bool, option_value_ids: array<int>}>
+     * @var list<array{name: string, slug: string, price: int, compare_at_price: int|null, stock: int, is_active: bool, option_value_ids: array<int>}>
      */
     public array $generatedVariants = [];
 
@@ -115,6 +115,7 @@ class Form extends Component
                         'slug' => $v->slug,
                         'sku' => $v->sku,
                         'price' => $v->price,
+                        'compare_at_price' => $v->compare_at_price,
                         'stock' => $v->stock,
                         'is_active' => $v->is_active,
                         'option_value_ids' => $v->option_value_ids,
@@ -131,6 +132,7 @@ class Form extends Component
             'slug' => null,
             'sku' => null,
             'price' => $this->price,
+            'compare_at_price' => $this->compare_at_price,
             'stock' => 0,
             'is_active' => true,
             'option_value_ids' => null,
@@ -184,29 +186,21 @@ class Form extends Component
     }
 
     /**
-     * Regenerate variant drafts whenever the selected option values change.
-     */
-    public function updatedSelectedOptions(): void
-    {
-        $this->generateVariants();
-    }
-
-    /**
-     * Rebuild the selected-option-value map from a product's saved variants.
+     * Rebuild the selected option-value ids from a product's saved variants.
      *
-     * @return array<int, list<int>>
+     * @return array<int>
      */
     protected function rebuildSelectedOptions(Product $product): array
     {
-        $grouped = [];
+        $ids = [];
 
         foreach ($product->variants as $variant) {
             foreach ($variant->optionValues as $value) {
-                $grouped[$value->product_option_id][$value->id] = $value->id;
+                $ids[] = $value->id;
             }
         }
 
-        return array_map('array_values', $grouped);
+        return array_values(array_unique($ids));
     }
 
     /**
@@ -214,26 +208,45 @@ class Form extends Component
      */
     public function generateVariants(): void
     {
-        $this->generatedVariants = [];
+        $this->resetValidation('name');
 
-        /** @var array<int|string, array<int, ProductOptionValue>> $grouped */
-        $grouped = [];
-        foreach ($this->selectedOptions as $optionId => $valueIds) {
-            $values = ProductOptionValue::query()->whereIn('id', $valueIds ?: [])->get();
-            if ($values->isNotEmpty()) {
-                $grouped[(string) $optionId] = $values->all();
-            }
+        if (trim($this->name) === '') {
+            $this->addError('name', 'برای ساخت واریانت ابتدا نام محصول را وارد کنید.');
+
+            return;
         }
 
+        if (empty($this->selectedOptions)) {
+            $this->generatedVariants = [];
+
+            return;
+        }
+
+        // Group the selected option values by their option so each option
+        // becomes one dimension in the cartesian product.
+        /** @var array<string, array<int, ProductOptionValue>> $grouped */
+        $grouped = [];
+        ProductOptionValue::query()
+            ->whereIn('id', $this->selectedOptions)
+            ->get()
+            ->each(function (ProductOptionValue $value) use (&$grouped) {
+                $grouped[(string) $value->product_option_id][$value->id] = $value;
+            });
+
         if (empty($grouped)) {
+            $this->generatedVariants = [];
+
             return;
         }
 
         $this->generatedVariants = app(VariantGenerator::class)->generate(
             $grouped,
-            $this->price,
-            $this->stock,
+            $this->name,
             $this->slug ?: Str::slug($this->name),
+            $this->price,
+            $this->compare_at_price,
+            // default quantity = 1
+            1,
         );
     }
 
@@ -324,6 +337,7 @@ class Form extends Component
             'stock' => ['required', 'integer', 'min:0'],
             'sku' => ['nullable', 'string', 'max:255', 'unique:products,sku,'.($this->product->id ?? 'NULL')],
             'is_active' => ['boolean'],
+            'generatedVariants.*.price' => ['required', 'integer', 'min:0'],
         ]);
 
         if ($this->product) {
@@ -373,6 +387,13 @@ class Form extends Component
             $allVariants[] = $gen;
         }
 
+        // The main product stock becomes the sum of the generated variant quantities.
+        if (! empty($this->generatedVariants)) {
+            $product->forceFill([
+                'stock' => collect($this->generatedVariants)->sum('stock'),
+            ])->save();
+        }
+
         // Sync variants (create new, update existing, delete removed).
         $keepIds = [];
         foreach ($allVariants as $variant) {
@@ -381,6 +402,7 @@ class Form extends Component
                 'slug' => $variant['slug'] ?? null,
                 'sku' => $variant['sku'] ?? null,
                 'price' => $variant['price'],
+                'compare_at_price' => $variant['compare_at_price'] ?? null,
                 'stock' => $variant['stock'],
                 'is_active' => $variant['is_active'],
                 'option_value_ids' => $variant['option_value_ids'] ?? null,

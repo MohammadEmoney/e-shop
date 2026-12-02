@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Commentable;
 use App\Models\Concerns\InteractsWithMediaCollections;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -51,6 +52,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 ])]
 class Product extends Model implements HasMedia
 {
+    use Commentable;
+
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 

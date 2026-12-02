@@ -11,8 +11,8 @@ use Illuminate\Support\Str;
  * selected option values (e.g. size {S,M,L} x color {blue,white} -> 6 variants).
  *
  * Cleaner, stateless alternative to an inline trait method: pure data in,
- * variant drafts out. Prices/stock default to the product's main values and
- * can be edited per variant afterwards.
+ * variant drafts out. Variants default to the product's name, price and
+ * discount, and can be edited per variant afterwards.
  */
 class VariantGenerator
 {
@@ -21,13 +21,21 @@ class VariantGenerator
      *
      * @param  array<int|string, array<int, ProductOptionValue>>  $groupedValues
      *                                                                            e.g. ['size' => [S,M,L], 'color' => [blue,white]]
-     * @param  int  $defaultPrice  base price copied to every variant
-     * @param  int  $defaultStock  default stock copied to every variant
+     * @param  string  $productName  the parent product name used in variant names
      * @param  string  $productSlug  the parent product slug used in variant slugs
-     * @return list<array{name: string, slug: string, price: int, stock: int, is_active: bool, option_value_ids: array<int>}>
+     * @param  int  $defaultPrice  base price copied to every variant
+     * @param  int|null  $defaultDiscount  compare-at (discount) price, defaults to product discount
+     * @param  int  $defaultStock  default stock copied to every variant
+     * @return list<array{name: string, slug: string, price: int, compare_at_price: int|null, stock: int, is_active: bool, option_value_ids: array<int>}>
      */
-    public function generate(array $groupedValues, int $defaultPrice, int $defaultStock, string $productSlug): array
-    {
+    public function generate(
+        array $groupedValues,
+        string $productName,
+        string $productSlug,
+        int $defaultPrice,
+        ?int $defaultDiscount,
+        int $defaultStock = 1,
+    ): array {
         $cartesian = Arr::crossJoin(...array_values($groupedValues));
 
         $variants = [];
@@ -35,16 +43,17 @@ class VariantGenerator
         foreach ($cartesian as $combo) {
             $optionValueIds = array_map(fn (ProductOptionValue $v) => $v->id, $combo);
 
-            // Human-readable name: "قرمز / M"
-            $name = implode(' / ', array_map(fn (ProductOptionValue $v) => $v->value, $combo));
+            // Human-readable combination, e.g. "کوچک (S) / آبی"
+            $combination = implode(' / ', array_map(fn (ProductOptionValue $v) => $v->value, $combo));
 
-            // Unique slug: "red-m-girls-shirt" (option slugs joined + product slug)
+            // Unique slug: "small-blue-girls-shirt" (option slugs + product slug)
             $slug = $this->makeVariantSlug(array_values($combo), $productSlug);
 
             $variants[] = [
-                'name' => $name,
+                'name' => trim($productName.' - '.$combination, ' -'),
                 'slug' => $slug,
                 'price' => $defaultPrice,
+                'compare_at_price' => $defaultDiscount,
                 'stock' => $defaultStock,
                 'is_active' => true,
                 'option_value_ids' => $optionValueIds,

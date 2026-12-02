@@ -16,12 +16,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string|null $slug
  * @property string|null $sku
  * @property int $price
+ * @property int|null $compare_at_price
  * @property int $stock
  * @property bool $is_active
  * @property array<int>|null $option_value_ids
  * @property array<string, string>|null $attributes
  */
-#[Fillable(['product_id', 'name', 'slug', 'sku', 'price', 'stock', 'is_active', 'option_value_ids', 'attributes'])]
+#[Fillable(['product_id', 'name', 'slug', 'sku', 'price', 'compare_at_price', 'stock', 'is_active', 'option_value_ids', 'attributes'])]
 class ProductVariant extends Model
 {
     /** @use HasFactory<ProductVariantFactory> */
@@ -36,6 +37,7 @@ class ProductVariant extends Model
     {
         return [
             'price' => 'integer',
+            'compare_at_price' => 'integer',
             'stock' => 'integer',
             'is_active' => 'boolean',
             'attributes' => 'array',

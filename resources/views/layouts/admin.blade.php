@@ -46,6 +46,7 @@
     <script src="/libs/apexcharts/apexcharts.min.js"></script>
     <script src="/libs/toastr/toastr.min.js"></script>
     <script src="/libs/sweetalert2/sweetalert2.all.js"></script>
+    <script src="/libs/editors/ckeditor/ckeditor.js"></script>
 
     @livewireScripts
 
