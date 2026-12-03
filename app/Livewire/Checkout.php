@@ -2,14 +2,16 @@
 
 namespace App\Livewire;
 
-use App\Models\Address;
-use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\CartService;
 use App\Services\PaymentManager;
 use App\Services\SettingService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Component;
 
 class Checkout extends Component
@@ -31,13 +33,14 @@ class Checkout extends Component
 
     public bool $showAddAddress = false;
 
-    public function mount(CartService $carts, PaymentManager $payments): void
+    public function mount(PaymentManager $payments): void
     {
         $user = auth('web')->user();
 
         // Require login to check out.
         if (! $user) {
             $this->redirectRoute('login');
+
             return;
         }
 
@@ -45,13 +48,20 @@ class Checkout extends Component
             ?? $user->addresses()->value('id');
 
         $methods = $payments->availableMethods();
-        if ($methods->isNotEmpty()) {
-            $this->paymentMethod = $methods->keys()->first();
+        if ($methods !== []) {
+            $this->paymentMethod = array_key_first($methods);
         }
     }
 
     public function addAddress(): void
     {
+        $user = auth('web')->user();
+        if (! $user) {
+            $this->redirectRoute('login');
+
+            return;
+        }
+
         $this->validate([
             'province' => ['required', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:255'],
@@ -60,13 +70,13 @@ class Checkout extends Component
             'addressPhone' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $address = auth('web')->user()->addresses()->create([
+        $address = $user->addresses()->create([
             'province' => $this->province,
             'city' => $this->city,
             'address_line' => $this->addressLine,
             'postal_code' => $this->postalCode ?: null,
             'phone' => $this->addressPhone ?: null,
-            'is_default' => auth('web')->user()->addresses()->count() === 0,
+            'is_default' => $user->addresses()->count() === 0,
         ]);
 
         $this->addressId = $address->id;
@@ -74,57 +84,89 @@ class Checkout extends Component
         $this->reset('province', 'city', 'addressLine', 'postalCode', 'addressPhone');
     }
 
-    public function placeOrder(CartService $carts, PaymentManager $payments): mixed
+    public function placeOrder(CartService $carts, PaymentManager $payments, SettingService $settings): mixed
     {
+        $user = auth('web')->user();
+        if (! $user) {
+            $this->redirectRoute('login');
+
+            return null;
+        }
+
+        $methodKeys = array_keys($payments->availableMethods());
+
         $this->validate([
-            'addressId' => ['required', 'exists:addresses,id'],
-            'paymentMethod' => ['required', 'string'],
+            'addressId' => [
+                'required',
+                Rule::exists('addresses', 'id')->where('user_id', $user->id),
+            ],
+            'paymentMethod' => ['required', Rule::in($methodKeys)],
         ]);
 
-        $user = auth('web')->user();
-        $cart = $carts->cart();
+        $cart = $carts->cart()->load(['items.product', 'items.variant']);
         if ($cart->items->isEmpty()) {
             return $this->redirectRoute('cart.index');
         }
 
-        $address = Address::query()->where('id', $this->addressId)->where('user_id', $user->id)->firstOrFail();
+        $address = $user->addresses()->findOrFail($this->addressId);
+        $subtotal = (int) $cart->items->sum(
+            fn (CartItem $item) => $item->quantity * $item->unit_price,
+        );
+        $shipping = (int) $settings->get('shipping_cost', '45000');
 
-        $subtotal = $cart->items->sum(fn ($i) => $i->quantity * $i->unit_price);
-        $shipping = (int) app(SettingService::class)->get('shipping_cost', '45000');
-
-        $order = Order::create([
-            'user_id' => $user->id,
-            'order_number' => 'ORD-'.Str::upper(Str::random(8)),
-            'status' => Order::STATUS_PENDING,
-            'subtotal' => $subtotal,
-            'discount' => 0,
-            'shipping_cost' => $shipping,
-            'total' => $subtotal + $shipping,
-            'payment_method' => $this->paymentMethod,
-            'shipping_address' => $address->toArray(),
-        ]);
-
-        foreach ($cart->items as $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $item->product_id,
-                'product_variant_id' => $item->product_variant_id,
-                'product_name' => $item->product?->name ?? '',
-                'variant_name' => $item->variant?->name,
-                'quantity' => $item->quantity,
-                'unit_price' => $item->unit_price,
-                'total_price' => $item->quantity * $item->unit_price,
+        $order = DB::transaction(function () use ($cart, $user, $address, $subtotal, $shipping) {
+            $order = Order::create([
+                'user_id' => $user->id,
+                'order_number' => 'ORD-'.Str::upper(Str::random(8)),
+                'status' => Order::STATUS_PENDING,
+                'subtotal' => $subtotal,
+                'discount' => 0,
+                'shipping_cost' => $shipping,
+                'total' => $subtotal + $shipping,
+                'payment_method' => $this->paymentMethod,
+                'shipping_address' => $address->toArray(),
             ]);
-        }
 
-        // Clear the cart.
-        $cart->items()->delete();
+            foreach ($cart->items as $item) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $item->product_id,
+                    'product_variant_id' => $item->product_variant_id,
+                    'product_name' => $item->product->name,
+                    'variant_name' => $item->variant?->name,
+                    'quantity' => $item->quantity,
+                    'unit_price' => $item->unit_price,
+                    'total_price' => $item->quantity * $item->unit_price,
+                ]);
+            }
+
+            $cart->items()->delete();
+
+            return $order;
+        });
 
         return $payments->pay($order);
     }
 
-    public function render(): string
+    public function render(): View
     {
-        return 'livewire.checkout';
+        $user = auth('web')->user();
+        $cart = app(CartService::class)->cart()->load(['items.product', 'items.variant']);
+
+        $subtotal = (int) $cart->items->sum(
+            fn (CartItem $item) => $item->quantity * $item->unit_price,
+        );
+        $shipping = (int) app(SettingService::class)->get('shipping_cost', '45000');
+
+        return view('livewire.checkout', [
+            'cart' => $cart,
+            'subtotal' => $subtotal,
+            'shipping' => $shipping,
+            'total' => $subtotal + $shipping,
+            'addresses' => $user
+                ? $user->addresses()->orderByDesc('is_default')->orderBy('id')->get()
+                : collect(),
+            'paymentMethods' => app(PaymentManager::class)->availableMethods(),
+        ]);
     }
 }

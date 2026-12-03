@@ -5,14 +5,22 @@ use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\PageController;
+use App\Http\Controllers\Storefront\PaymentController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\ShopController;
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
+use App\Livewire\Dashboard\Dashboard;
+use App\Livewire\Dashboard\OrderDetail;
+use App\Livewire\Dashboard\Password;
+use App\Livewire\Dashboard\Profile;
+use App\Livewire\Landing3d;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-Route::get('/3d', \App\Livewire\Landing3d::class)->name('landing.3d');
+Route::get('/3d', Landing3d::class)->name('landing.3d');
 
 // Shop / products
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
@@ -47,17 +55,20 @@ Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::get('/order-success', fn () => view('storefront.order-success'))->name('order.success');
 Route::get('/order-failed', fn () => view('storefront.order-failed'))->name('order.failed');
 // Customer auth (OTP / password)
-Route::get('/register', \App\Livewire\Auth\Register::class)->name('register');
-Route::get('/login', \App\Livewire\Auth\Login::class)->name('login');
+Route::get('/register', Register::class)->name('register');
+Route::get('/login', Login::class)->name('login');
 
 // Customer dashboard (auth:web)
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', \App\Livewire\Dashboard\Dashboard::class)->name('dashboard');
-    Route::get('/dashboard/order/{order}', \App\Livewire\Dashboard\OrderDetail::class)->name('dashboard.order');
-    Route::get('/dashboard/profile', \App\Livewire\Dashboard\Profile::class)->name('profile');
-    Route::get('/dashboard/password', \App\Livewire\Dashboard\Password::class)->name('dashboard.password');
+    Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/dashboard/order/{order}', OrderDetail::class)->name('dashboard.order');
+    Route::get('/dashboard/profile', Profile::class)->name('profile');
+    Route::get('/dashboard/password', Password::class)->name('dashboard.password');
 });
 
-// Payment callback (online gateway returns here after the bank)
-Route::get('/payment/callback/{order}', fn (\App\Models\Order $order) => app(\App\Services\PaymentManager::class)->verify($order))
+// Payment gateway flow
+Route::get('/payment/start/{order}', [PaymentController::class, 'start'])
+    ->middleware('auth')
+    ->name('payment.start');
+Route::get('/payment/callback/{order}', [PaymentController::class, 'callback'])
     ->name('payment.callback');

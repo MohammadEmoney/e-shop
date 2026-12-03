@@ -7,6 +7,8 @@ use App\Models\Order;
 use App\Payments\CardToCardPayment;
 use App\Payments\CodPayment;
 use App\Payments\OnlinePayment;
+use Illuminate\Http\RedirectResponse;
+use Shetabit\Multipay\RedirectionForm;
 
 /**
  * PaymentManager is the Strategy "context". It maps a payment method key to
@@ -54,9 +56,25 @@ class PaymentManager
     /**
      * Start a payment for an order via its method strategy.
      */
-    public function pay(Order $order)
+    public function pay(Order $order): RedirectResponse
     {
         return $this->resolve($order)->pay($order);
+    }
+
+    /**
+     * Build the bank redirection form for an online order.
+     */
+    public function redirectForm(Order $order): RedirectionForm
+    {
+        $method = $this->resolve($order);
+
+        if (! $method instanceof OnlinePayment) {
+            throw new \InvalidArgumentException(
+                "درگاه پرداخت آنلاین برای این سفارش در دسترس نیست: {$order->payment_method}",
+            );
+        }
+
+        return $method->redirectForm($order);
     }
 
     /**

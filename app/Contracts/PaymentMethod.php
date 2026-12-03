@@ -3,6 +3,7 @@
 namespace App\Contracts;
 
 use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Strategy contract for a payment method (online / card-to-card / COD).
@@ -23,10 +24,10 @@ interface PaymentMethod
     public function label(): string;
 
     /**
-     * Start a payment for the orderasnd return a Response (a redirect to the
-     * bank for online, or a redirect/redirect-back for manual methods).
+     * Start a payment for the order and return a redirect response (to the
+     * bank for online, or back to the store for manual methods).
      */
-    public function pay(Order $order);
+    public function pay(Order $order): RedirectResponse;
 
     /**
      * Verify / finalize the payment. Returns true when the order is marked paid.

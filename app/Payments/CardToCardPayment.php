@@ -4,6 +4,7 @@ namespace App\Payments;
 
 use App\Contracts\PaymentMethod;
 use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Card-to-card strategy: the customer transfers to a store card, then the
@@ -21,11 +22,11 @@ class CardToCardPayment implements PaymentMethod
         return 'کارت به کارت';
     }
 
-    public function pay(Order $order)
+    public function pay(Order $order): RedirectResponse
     {
         $order->forceFill(['status' => Order::STATUS_PENDING, 'payment_method' => $this->key()])->save();
 
-        return redirect()->route('checkout')->with('status', 'مشخصات کارت برای انتقال نمایش داده شد.');
+        return redirect()->route('order.success')->with('status', 'مشخصات کارت برای انتقال نمایش داده شد.');
     }
 
     public function verify(Order $order): bool

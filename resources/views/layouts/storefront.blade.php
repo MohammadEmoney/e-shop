@@ -21,6 +21,7 @@
     {{-- Styles --}}
     <link href="/libs/storefront/vendor.css" rel="stylesheet">
     @vite(['resources/css/app.css'])
+    @livewireStyles
     @stack('styles')
 </head>
 <body class="min-h-screen bg-[#FDFDFC] text-[#1b1b18] flex flex-col">
