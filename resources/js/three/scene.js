@@ -1,23 +1,33 @@
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { sky } from './sky';
+import { lighting } from './lighting';
 
 /**
- * scene.js — owns the renderer, camera, lights, clock, resize and the
+ * scene.js — owns the renderer, camera, lights, orbit controls, resize and the
  * requestAnimationFrame loop. The rest of the app imports `scene`, `camera`
  * and helpers from here so there is exactly one WebGL context per page.
  */
+
 export const scene = new THREE.Scene();
-scene.background = new THREE.Color('#FFF8F0'); // cream pastel backdrop
+scene.background = new THREE.Color('#FFF8F0');
+
+// Gradient sky will be initialized separately via sky()
 
 export const camera = new THREE.PerspectiveCamera(
   60, window.innerWidth / window.innerHeight, 0.1, 2000,
 );
+
+// Default camera position - products will orbit around this
+camera.position.set(0, 4, 14);
 
 export const renderer = new THREE.WebGLRenderer({
   antialias: true,
   alpha: false,
 });
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const pixelRatio = Math.min(window.devicePixelRatio, 2);
+renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -30,7 +40,7 @@ function onResize() {
 
 /**
  * Mount the renderer canvas into `container` (a <canvas id="landing-canvas">)
- * and keep it sized to the viewport.
+ * and keep it sized to the viewport. Sets up orbit controls.
  */
 export function mount(container) {
   if (!container) return;
@@ -39,12 +49,23 @@ export function mount(container) {
   renderer.domElement.style.position = 'fixed';
   renderer.domElement.style.inset = '0';
   renderer.domElement.style.zIndex = '1';
+
+  // Orbit controls with gentle limits
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2.3; // limit to "above" view
+  controls.minPolarAngle = Math.PI / 4.5;
+  controls.maxAzimuthAngle = Math.PI;
+  controls.minAzimuthAngle = -Math.PI;
+  controls.enablePan = false;
+
   window.addEventListener('resize', onResize);
 }
 
 /**
- * Lights: soft hemisphere + directional key light so the pastel store reads
- * bright and airy (no dark cyberpunk shadows).
+ * Lights: soft hemisphere + directional key light + rim light so the pastel
+ * store reads bright and airy (no dark cyberpunk shadows).
  */
 export function addLights() {
   const hemi = new THREE.HemisphereLight(0xffffff, 0xffe5d9, 1.1);

@@ -5,8 +5,12 @@ namespace App\Livewire\Auth;
 use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Layout('layouts.storefront')]
+#[Title('ورود')]
 class Login extends Component
 {
     public string $phone = '';
@@ -39,6 +43,7 @@ class Login extends Component
 
         if (! $otp->verify($this->phone, $this->code)) {
             $this->addError('code', 'کد وارد شده صحیح نیست یا منقضی شده است.');
+
             return;
         }
 
@@ -60,6 +65,7 @@ class Login extends Component
 
         if (! $user || ! $user->password || ! Hash::check($this->password, $user->password)) {
             $this->addError('phone', 'شماره یا رمز عبور صحیح نیست.');
+
             return;
         }
 

@@ -3,8 +3,12 @@
 namespace App\Livewire\Dashboard;
 
 use Illuminate\Support\Facades\Hash;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Layout('layouts.storefront')]
+#[Title('تغییر رمز عبور')]
 class Password extends Component
 {
     public string $current = '';
@@ -25,6 +29,7 @@ class Password extends Component
 
         if ($user->password && ! Hash::check($this->current, $user->password)) {
             $this->addError('current', 'رمز فعلی صحیح نیست.');
+
             return;
         }
 

@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Dashboard;
 
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Layout('layouts.storefront')]
+#[Title('پروفایل')]
 class Profile extends Component
 {
     public string $name = '';

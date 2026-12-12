@@ -3,8 +3,12 @@
 namespace App\Livewire\Dashboard;
 
 use App\Models\Order;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Layout('layouts.storefront')]
+#[Title('جزئیات سفارش')]
 class OrderDetail extends Component
 {
     public Order $order;

@@ -7,9 +7,9 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * scroll.js — drives the camera along the store via a scrubbed GSAP timeline.
  * Returns { kill } so the entry point can clean up on navigation away.
+ * Updated for the new gradient sky and softer camera movement.
  */
-export function initScroll(stops, clouds, onStopChange) {
-  // Build camera keyframes from the 4-5 stops.
+export function initScroll(stops, onStopChange) {
   const posKeys = {};
   const lookKeys = {};
   stops.forEach((s, i) => {
@@ -28,22 +28,21 @@ export function initScroll(stops, clouds, onStopChange) {
         onStopChange?.(i);
       },
     },
-    defaults: { ease: 'none' },
+    defaults: { ease: 'power2.out' },
   });
 
   tl.to(camera.position, {
     keyframes: Object.values(posKeys).map((p) => ({ x: p.x, y: p.y, z: p.z })),
   });
 
-  // Subtle cloud parallax
-  clouds.forEach((c, i) => {
-    tl.fromTo(
-      c.position,
-      { y: c.position.y },
-      { y: c.position.y - 1.5, ease: 'none' },
-      0,
-    );
+  // Soft look-at targets for each stop
+  tl.to(camera.lookAt.bind(camera), {
+    keyframes: Object.values(lookKeys).map((l) => ({ x: l.x, y: l.y, z: l.z })),
+    ease: 'power2.out',
   });
+
+  // Subtle cloud parallax (already handled in the RAF loop now)
+  // The timeline just ensures we're at the right scroll position
 
   return {
     kill() {

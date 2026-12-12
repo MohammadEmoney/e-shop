@@ -4,8 +4,12 @@ namespace App\Livewire\Auth;
 
 use App\Models\User;
 use App\Services\OtpService;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Layout('layouts.storefront')]
+#[Title('ثبت‌نام')]
 class Register extends Component
 {
     public string $name = '';
@@ -35,6 +39,7 @@ class Register extends Component
 
         if (! $otp->verify($this->phone, $this->code)) {
             $this->addError('code', 'کد وارد شده صحیح نیست یا منقضی شده است.');
+
             return;
         }
 

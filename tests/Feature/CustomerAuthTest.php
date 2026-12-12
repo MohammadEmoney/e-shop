@@ -4,8 +4,18 @@ use App\Livewire\Auth\Register;
 use App\Models\OtpCode;
 use App\Models\User;
 use App\Services\OtpService;
-use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
+
+it('renders the login and register pages for guests', function () {
+    $this->get(route('login'))->assertOk()->assertSee('ورود');
+    $this->get(route('register'))->assertOk()->assertSee('ثبت‌نام');
+});
+
+it('renders the customer dashboard for authenticated users', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertOk();
+});
 
 it('sends an otp and advances to the code step', function () {
     Livewire::test(Register::class)
