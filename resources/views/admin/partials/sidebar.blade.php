@@ -24,6 +24,7 @@
                 ['route' => 'admin.orders', 'label' => 'سفارش‌ها', 'perm' => 'orders.view', 'pattern' => 'admin.orders*'],
                 ['route' => 'admin.blogs', 'label' => 'مقالات', 'perm' => 'blogs.view', 'pattern' => 'admin.blogs*'],
                 ['route' => 'admin.admins', 'label' => 'مدیران', 'perm' => 'admins.view', 'pattern' => 'admin.admins*'],
+                ['route' => 'admin.users', 'label' => 'کاربران', 'perm' => 'users.view', 'pattern' => 'admin.users*'],
                 ['route' => 'admin.settings', 'label' => 'تنظیمات', 'perm' => 'settings.view', 'pattern' => 'admin.settings*'],
             ];
         @endphp

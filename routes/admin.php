@@ -13,10 +13,12 @@ use App\Livewire\Admin\Login;
 use App\Livewire\Admin\Options\Form as OptionForm;
 use App\Livewire\Admin\Options\Index as OptionIndex;
 use App\Livewire\Admin\Orders\Index as OrderIndex;
+use App\Livewire\Admin\PaymentSettings;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductIndex;
-use App\Livewire\Admin\PaymentSettings;
 use App\Livewire\Admin\Settings\Index as SettingIndex;
+use App\Livewire\Admin\Users\Form as UserForm;
+use App\Livewire\Admin\Users\Index as UserIndex;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -110,6 +112,17 @@ Route::prefix('admin')
         Route::get('admins/{admin}/edit', AdminForm::class)
             ->middleware('permission:admins.update,admin')
             ->name('admins.edit');
+
+        // Users (customers)
+        Route::get('users', UserIndex::class)
+            ->middleware('permission:users.view,admin')
+            ->name('users');
+        Route::get('users/create', UserForm::class)
+            ->middleware('permission:users.create,admin')
+            ->name('users.create');
+        Route::get('users/{user}/edit', UserForm::class)
+            ->middleware('permission:users.update,admin')
+            ->name('users.edit');
 
         // Blogs
         Route::get('blogs', BlogIndex::class)

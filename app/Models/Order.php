@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\OrderFactory;
+use Fopost\Social\Laravel\SendTo;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Route;
 
 /**
  * @property int $id
@@ -53,6 +55,45 @@ class Order extends Model
     public const STATUS_DELIVERED = 'delivered';
 
     public const STATUS_CANCELLED = 'cancelled';
+
+    /**
+     * Bootstrap the model.
+     *
+     * When a new order is created, notify the configured Telegram channel.
+     * Failures are reported and swallowed so a notification problem never
+     * blocks order creation.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Order $order): void {
+            try {
+                /** @var SendTo $sendTo */
+                $sendTo = app(SendTo::class);
+
+                $customer = $order->user;
+
+                $lines = [
+                    '🚨 <b>New Order Received</b>',
+                    '',
+                    'Order: <b>#'.$order->order_number.'</b>',
+                    'Total: <b>'.number_format($order->total).' تومان</b>',
+                ];
+
+                if ($customer?->name) {
+                    $lines[] = 'Customer: '.e($customer->name);
+                }
+
+                // Link to the admin orders page if the route is registered.
+                if (Route::has('admin.orders')) {
+                    $lines[] = 'Panel: '.route('admin.orders');
+                }
+
+                $sendTo->telegram(implode("\n", $lines));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

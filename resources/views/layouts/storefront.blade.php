@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'fa' ? 'rtl' : 'ltr' }}">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    {{-- Lets the reveal CSS run only when JS is available (template layout.tsx). --}}
+    <script>document.documentElement.classList.add('js')</script>
 
     {{-- SEO --}}
     <title>{{ $title ?? config('app.name', 'فروشگاه') }}</title>
@@ -15,29 +17,31 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <link rel="canonical" href="{{ url()->current() }}">
 
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
-    {{-- Styles --}}
-    <link href="/libs/storefront/vendor.css" rel="stylesheet">
+    {{-- Styles: Bootstrap RTL, app bundle, Furniro template theme (public/front/css) --}}
+    <link href="{{ asset('libs/bootstrap/css/bootstrap.rtl.min.css') }}" rel="stylesheet">
     @vite(['resources/css/app.css'])
+    <link href="{{ asset('front/css/storefront.css') }}" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 </head>
-<body class="min-h-screen bg-[#FDFDFC] text-[#1b1b18] flex flex-col">
+<body class="d-flex flex-column min-vh-100 bg-white">
+
+    <a href="#main" class="visually-hidden-focusable">پرش به محتوای اصلی</a>
 
     @include('storefront.partials.header')
 
-    <main class="flex-1">
+    <main id="main" class="flex-grow-1">
         {{ $slot }}
     </main>
 
     @include('storefront.partials.footer')
 
     {{-- Scripts --}}
-    <script src="/libs/storefront/jquery.min.js"></script>
-    <script src="/libs/storefront/plugins.js"></script>
-    <script src="/libs/storefront/script.js"></script>
+    <script src="{{ asset('libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('front/js/storefront.js') }}"></script>
     @livewireScripts
     @stack('scripts')
 </body>

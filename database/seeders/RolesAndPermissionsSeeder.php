@@ -7,6 +7,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
@@ -33,6 +34,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'orders' => ['orders.view', 'orders.update_status'],
             'blogs' => ['blogs.view', 'blogs.create', 'blogs.edit', 'blogs.delete'],
             'admins' => ['admins.view', 'admins.create', 'admins.update', 'admins.delete'],
+            'users' => ['users.view', 'users.create', 'users.update', 'users.delete'],
             'settings' => ['settings.view', 'settings.update'],
             'comments' => ['comments.read'],
         ];
@@ -55,6 +57,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'options.view', 'options.create', 'options.edit',
                 'orders.view', 'orders.update_status',
                 'blogs.view', 'blogs.create', 'blogs.edit',
+                'users.view',
                 'settings.view',
                 'comments.read',
             ],
@@ -66,6 +69,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'options.view',
                 'orders.view',
                 'blogs.view',
+                'users.view',
                 'settings.view',
                 'comments.read',
             ],
@@ -77,6 +81,10 @@ class RolesAndPermissionsSeeder extends Seeder
      */
     public function run(): void
     {
+        // Drop the cached permission set so newly seeded permissions (e.g. the
+        // users.* group) are visible when roles are synced below.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         // Create all permissions on the admin guard.
         foreach (array_merge(...array_values($this->permissions())) as $permission) {
             Permission::query()->firstOrCreate([

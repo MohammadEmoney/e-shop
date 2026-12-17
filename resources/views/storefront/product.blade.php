@@ -1,28 +1,66 @@
 <x-layouts.storefront :title="$product->name" :meta_description="$product->short_description">
-    <section class="py-5">
-        <div class="container">
-            <nav class="small mb-3"><a href="{{ route('shop.index') }}" class="text-decoration-none text-[#706f6c]">محصولات</a> / {{ $product->name }}</nav>
+    {{-- Breadcrumb bar (template Breadcrumbs.tsx) --}}
+    <nav class="fur-breadcrumb" aria-label="مسیر صفحه">
+        <ol class="container-page mb-0 d-flex flex-wrap align-items-center gap-3 py-4 ps-0 list-unstyled">
+            <li class="d-flex align-items-center gap-3">
+                <a href="{{ route('home') }}" class="fur-breadcrumb-link">خانه</a>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            </li>
+            <li class="d-flex align-items-center gap-3">
+                <a href="{{ route('shop.index') }}" class="fur-breadcrumb-link">محصولات</a>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            </li>
+            <li class="d-flex align-items-center gap-4">
+                <span class="fur-breadcrumb-divider" aria-hidden="true"></span>
+                <span aria-current="page" class="text-black">{{ $product->name }}</span>
+            </li>
+        </ol>
+    </nav>
 
-            <div class="row g-4">
-                {{-- Product Gallery --}}
-                <div class="col-md-6" data-product-gallery>
-                    <div class="product-gallery__stage ratio ratio-16x10 rounded-3 overflow-hidden mb-3 shadow-sm bg-white position-relative"
+    <section class="container-page py-4 py-lg-5" aria-labelledby="product-title">
+        <div class="row g-4 g-lg-5">
+            {{-- Product Gallery --}}
+            <div class="col-md-6" data-product-gallery>
+                @php
+                    $galleryImages = $galleryImages ?? [];
+                    if ($galleryImages === [] && $product->image) {
+                        $galleryImages = [['src' => $product->image, 'thumb' => $product->image]];
+                    }
+                    if ($galleryImages === []) {
+                        $galleryImages = [['src' => '/storage/placeholder.jpg', 'thumb' => '/storage/placeholder.jpg']];
+                    }
+                    $galleryDiscountPercent = ($product->compare_at_price > $product->price)
+                        ? round((1 - $product->price / $product->compare_at_price) * 100)
+                        : null;
+                @endphp
+
+                <div class="d-flex flex-column-reverse flex-sm-row align-items-center align-items-sm-start gap-3 gap-sm-4">
+                    @if (count($galleryImages) > 1)
+                        <div class="product-gallery__thumbs flex-sm-column" role="group" aria-label="تصاویر محصول">
+                            @foreach ($galleryImages as $index => $image)
+                                <button type="button"
+                                        class="product-gallery__thumb{{ $index === 0 ? ' is-active' : '' }}"
+                                        data-gallery-thumb data-index="{{ $index }}"
+                                        data-src="{{ $image['src'] }}"
+                                        aria-label="نمایش تصویر {{ $index + 1 }}"
+                                        aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
+                                    <img src="{{ $image['thumb'] }}" alt="" loading="lazy" draggable="false">
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div class="product-gallery__stage fur-gallery-stage flex-grow-1"
                          data-gallery-stage tabindex="0"
                          aria-label="تصویر محصول — برای بزرگ‌نمایی کلیک کنید، با کلیدهای جهت‌دار بین تصاویر جابه‌جا شوید">
-                        {{-- Construct gallery images from product image --}}
-                        @php
-                            $galleryImages = [];
-                            if ($product->image) {
-                                $galleryImages[] = [
-                                    'src' => $product->image,
-                                    'thumb' => $product->image,
-                                ];
-                            }
-                        @endphp>
-                        <img src="http://127.0.0.1:8000{{ $galleryImages[0]['src'] }}"
+                        <img src="{{ $galleryImages[0]['src'] }}"
                              alt="{{ $product->name }}"
                              class="product-gallery__image"
                              id="main-image-display" fetchpriority="high">
+
+                        @if ($galleryDiscountPercent)
+                            <span class="fur-discount-badge position-absolute" style="top:1.25rem;inset-inline-end:1.25rem">-{{ $galleryDiscountPercent }}%</span>
+                        @endif
 
                         @if (count($galleryImages) > 1)
                             <button type="button" class="product-gallery__nav product-gallery__nav--prev"
@@ -42,166 +80,215 @@
                             برای بزرگ‌نمایی کلیک کنید
                         </span>
                     </div>
-
-                    @if (count($galleryImages) > 1)
-                        <div class="product-gallery__thumbs" role="group" aria-label="تصاویر محصول">
-                            @foreach ($galleryImages as $index => $image)
-                                <button type="button"
-                                        class="product-gallery__thumb{{ $index === 0 ? ' is-active' : '' }}"
-                                        data-gallery-thumb data-index="{{ $index }}"
-                                        data-src="{{ $image['src'] }}"
-                                        aria-label="نمایش تصویر {{ $index + 1 }}"
-                                        aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
-                                    <img src="{{ $image['thumb'] }}" alt="" loading="lazy" draggable="false">
-                                </button>
-                            @endforeach
-                        </div>
-                    @endif
                 </div>
+            </div>
 
-                {{-- Product Details --}}
-                <div class="col-md-6">
-                    <h1 class="fs-2 fw-bold mb-3">{{ $product->name }}</h1>
+            {{-- Product Details --}}
+            <div class="col-md-6">
+                <h1 class="fur-product-title" id="product-title">{{ $product->name }}</h1>
 
-                    {{-- Price with discount --}}
-                    <div class="mb-3 d-flex align-items-baseline gap-2" id="product-price-wrapper">
-                        @if ($product->compare_at_price > $product->price)
-                            <span class="fs-5 text-decoration-line-through text-muted" id="product-compare-price">{{ number_format($product->compare_at_price) }}</span>
-                        @endif
-                        <span class="fs-3 fw-bold text-dark" id="product-price">تومان {{ number_format($product->price) }}</span>
-                        @if ($product->compare_at_price > $product->price)
-                            <span class="badge bg-danger" id="product-discount">
-                                {{ round((1 - $product->price / $product->compare_at_price) * 100) }}% تخفیف
-                            </span>
-                        @endif
+                {{-- Price with discount --}}
+                <p class="fur-product-price-row mt-2" id="product-price-wrapper">
+                    <span id="product-price">تومان {{ number_format($product->price) }}</span>
+                    @if ($product->compare_at_price > $product->price)
+                        <del id="product-compare-price">{{ number_format($product->compare_at_price) }}</del>
+                        <span class="fur-discount-badge" id="product-discount">
+                            {{ round((1 - $product->price / $product->compare_at_price) * 100) }}% تخفیف
+                        </span>
+                    @endif
+                </p>
+
+                <p class="mt-3 mb-0 text-dark" style="max-width:26.5rem">{{ $product->short_description }}</p>
+
+                {{-- Variant selection --}}
+                @if ($product->variants->isNotEmpty() && $options->isNotEmpty())
+                    @php
+                        // Default-selected option value per option dimension.
+                        $selectedByOption = $defaultVariant?->optionValues->keyBy('product_option_id') ?? collect();
+
+                        $variantData = $product->variants->map(fn ($v) => [
+                            'id' => $v->id,
+                            'slug' => $v->slug,
+                            'name' => $v->name,
+                            'price' => $v->price,
+                            'compareAtPrice' => $v->compare_at_price,
+                            'stock' => $v->stock,
+                            'optionValueIds' => $v->optionValues->pluck('id')->values()->all(),
+                        ])->values()->all();
+
+                        $initialStock = $defaultVariant?->stock ?? 0;
+
+                        $colorSwatches = [
+                            'سفید' => '#ffffff', 'سفید استخوانی' => '#f5f2e8', 'مشکی' => '#111111',
+                            'مشکی تیره' => '#050505', 'خاکستری' => '#808080', 'طوسی' => '#9e9e9e',
+                            'دودی' => '#5a5a5a', 'نقره‌ای' => '#c0c0c0', 'طلایی' => '#d4af37',
+                            'کرم' => '#f2e3c6', 'بژ' => '#d9c7a7', 'قهوه‌ای' => '#6f4e37',
+                            'قهوه‌ای روشن' => '#a67b5b', 'کاکائویی' => '#7b3f00', 'بلوطی' => '#5c3317',
+                            'کاراملی' => '#c68e17', 'آبی' => '#2c6fbb', 'سبز' => '#2e8b57',
+                            'قرمز' => '#d03030', 'صورتی' => '#f08ba8', 'زرد' => '#f2c94c',
+                            'نارنجی' => '#f2994a', 'بنفش' => '#7b4fb5',
+                        ];
+                    @endphp
+
+                    <script type="application/json" id="product-variants-data">@json(['productSlug' => $product->slug, 'variants' => $variantData])</script>
+
+                    <div id="variant-selector" class="mt-4">
+                        @foreach ($options as $option)
+                            <div class="mb-3" data-option-group="option-{{ $option->id }}">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fur-option-label">{{ $option->name }}: <span class="text-dark" data-option-selected-for="{{ $option->id }}">{{ $option->values->firstWhere('id', $selectedByOption->get($option->id)?->id)->value ?? $option->values->first()->value }}</span></span>
+                                </div>
+
+                                @if ($option->type === \App\Models\ProductOption::TYPE_SELECT)
+                                    <select class="form-select fur-select" data-option-id="{{ $option->id }}" data-option-name="{{ $option->name }}">
+                                        @foreach ($option->values as $value)
+                                            <option value="{{ $value->id }}"
+                                                    data-value-slug="{{ $value->slug ?: \Illuminate\Support\Str::slug($value->value) }}"
+                                                    @selected($value->id === $selectedByOption->get($option->id)?->id)>
+                                                {{ $value->value }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @else
+                                    <div class="d-flex flex-wrap gap-3">
+                                        @foreach ($option->values as $value)
+                                            @php
+                                                $swatch = $colorSwatches[$value->value] ?? null;
+                                                $isSelected = $value->id === $selectedByOption->get($option->id)?->id;
+                                            @endphp
+                                            <button type="button"
+                                                    class="btn fur-variant-btn variant-option d-inline-flex align-items-center gap-2{{ $isSelected ? ' btn-secondary' : '' }}"
+                                                    data-option-id="{{ $option->id }}"
+                                                    data-value-id="{{ $value->id }}"
+                                                    data-value-slug="{{ $value->slug ?: \Illuminate\Support\Str::slug($value->value) }}"
+                                                    data-label="{{ $value->value }}"
+                                                    title="{{ $value->value }}">
+                                                @if ($swatch)
+                                                    <span class="fur-swatch border" style="background:{{ $swatch }}"></span>
+                                                @endif
+                                                {{ $value->value }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+
+                        <p id="variant-stock" class="small mb-0 fw-semibold {{ $initialStock > 0 ? 'text-success' : 'text-danger' }}">
+                            {{ $initialStock > 0 ? 'موجود در انبار (' . number_format($initialStock) . ' عدد)' : 'ناموجود' }}
+                        </p>
+                    </div>
+                @endif
+
+                <form action="{{ route('cart.add', $product) }}" method="POST" id="add-to-cart-form" class="mt-4">
+                    @csrf
+                    <input type="hidden" name="variant" id="selected-variant" value="{{ $defaultVariant?->id ?? '' }}">
+
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        {{-- Quantity stepper --}}
+                        <div class="fur-qty">
+                            <button type="button" class="fur-qty-btn" id="quantity-minus" aria-label="کاهش">−</button>
+                            <input type="number"
+                                   name="quantity"
+                                   id="quantity-input"
+                                   value="1"
+                                   min="1"
+                                   max="{{ max(1, $defaultVariant?->stock ?? $product->stock) }}"
+                                   class="fur-qty-input">
+                            <button type="button" class="fur-qty-btn" id="quantity-plus" aria-label="افزایش">+</button>
+                        </div>
+
+                        <button class="btn btn-fur-outline-dark flex-grow-1 px-4" id="add-to-cart-button" style="max-width:16rem">افزودن به سبد</button>
                     </div>
 
-                    {{-- Variant selection --}}
-                    @if ($product->variants->isNotEmpty())
-                        @php
-                            $optionValues = $product->variants->flatMap->optionValues->unique('id');
+                    @error('quantity')
+                        <p class="small text-danger mb-2 mt-2">{{ $message }}</p>
+                    @enderror
+                    @error('variant')
+                        <p class="small text-danger mb-2 mt-2">{{ $message }}</p>
+                    @enderror
+                    <p class="small text-danger mb-2 mt-2 d-none" id="quantity-stock-error"></p>
+                </form>
 
-                            $optionGroups = $optionValues->groupBy('option.name');
+                {{-- Template perks + meta (ProductHero.tsx) --}}
+                <ul class="list-unstyled d-flex flex-wrap gap-3 mt-4 mb-0 small" style="color:var(--fur-subtle)">
+                    <li class="d-flex align-items-center gap-2">
+                        <span class="rounded-circle d-inline-block" style="width:.5rem;height:.5rem;background:var(--fur-info)" aria-hidden="true"></span>
+                        آماده ارسال
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--fur-primary)"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18h-5"/><path d="M15 8h4l3 5v4a1 1 0 0 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                        ارسال سریع به سراسر کشور
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--fur-primary)"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        امکان بازگشت کالا
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--fur-primary)"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                        ضمانت اصالت کالا
+                    </li>
+                </ul>
 
-                            $variantData = $product->variants->map(fn ($v) => [
-                                'id' => $v->id,
-                                'name' => $v->name,
-                                'price' => $v->price,
-                                'compareAtPrice' => $v->compare_at_price,
-                                'stock' => $v->stock,
-                                'optionValueIds' => $v->optionValues->pluck('id')->values()->all(),
-                            ])->values()->all();
-
-                            $initialStock = $product->variants->first()->stock;
-
-                            $colorSwatches = [
-                                'سفید' => '#ffffff', 'سفید استخوانی' => '#f5f2e8', 'مشکی' => '#111111',
-                                'مشکی تیره' => '#050505', 'خاکستری' => '#808080', 'طوسی' => '#9e9e9e',
-                                'دودی' => '#5a5a5a', 'نقره‌ای' => '#c0c0c0', 'طلایی' => '#d4af37',
-                                'کرم' => '#f2e3c6', 'بژ' => '#d9c7a7', 'قهوه‌ای' => '#6f4e37',
-                                'قهوه‌ای روشن' => '#a67b5b', 'کاکائویی' => '#7b3f00', 'بلوطی' => '#5c3317',
-                                'کاراملی' => '#c68e17', 'آبی' => '#2c6fbb', 'سبز' => '#2e8b57',
-                                'قرمز' => '#d03030', 'صورتی' => '#f08ba8', 'زرد' => '#f2c94c',
-                                'نارنجی' => '#f2994a', 'بنفش' => '#7b4fb5',
-                            ];
-                        @endphp
-
-                        <script type="application/json" id="product-variants-data">@json($variantData)</script>
-
-                        <div id="variant-selector" class="mb-4">
-                            @foreach ($optionGroups as $optionName => $values)
-                                @php $optionType = $values->first()->option->type; @endphp
-                                <div class="mb-3" data-option-group="option-{{ $values->first()->option->id }}">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="form-label fw-semibold mb-0">{{ $optionName }}: <span class="fw-normal text-muted" data-option-selected-for="{{ $values->first()->option->id }}">{{ $values->first()->value }}</span></span>
-                                    </div>
-
-                                    @if ($optionType === \App\Models\ProductOption::TYPE_SELECT)
-                                        <select class="form-select" data-option-id="{{ $values->first()->option->id }}" data-option-name="{{ $optionName }}">
-                                            @foreach ($values as $value)
-                                                <option value="{{ $value->id }}">{{ $value->value }}</option>
-                                            @endforeach
-                                        </select>
-                                    @else
-                                        <div class="d-flex flex-wrap gap-2">
-                                            @foreach ($values as $value)
-                                                @php $swatch = $colorSwatches[$value->value] ?? null; @endphp
-                                                <button type="button"
-                                                        class="btn btn-outline-secondary btn-sm variant-option d-inline-flex align-items-center gap-2"
-                                                        data-option-id="{{ $value->option->id }}"
-                                                        data-value-id="{{ $value->id }}"
-                                                        data-label="{{ $value->value }}"
-                                                        title="{{ $value->value }}">
-                                                    @if ($swatch)
-                                                        <span class="d-inline-block rounded-circle border" style="width:16px;height:16px;background:{{ $swatch }}"></span>
-                                                    @endif
-                                                    {{ $value->value }}
-                                                </button>
-                                            @endforeach
-                                        </div>
-                                    @endif
-                                </div>
-                            @endforeach
-
-                            <p id="variant-stock" class="small mb-0 fw-semibold {{ $initialStock > 0 ? 'text-success' : 'text-danger' }}">
-                                {{ $initialStock > 0 ? 'موجود در انبار (' . number_format($initialStock) . ' عدد)' : 'ناموجود' }}
-                            </p>
-                        </div>
+                <dl class="fur-meta d-grid mt-4 pt-4 border-top" style="grid-template-columns:auto auto 1fr;gap:.75rem 1rem">
+                    @if ($product->sku)
+                        <dt>کالا</dt><span aria-hidden="true">:</span><dd class="mb-0">{{ $product->sku }}</dd>
                     @endif
-
-                    <p class="text-muted mb-3">{{ $product->short_description }}</p>
-                    <div class="mb-4">{!! $product->description !!}</div>
-
-                    <form action="{{ route('cart.add', $product) }}" method="POST" id="add-to-cart-form">
-                        @csrf
-                        <input type="hidden" name="variant" id="selected-variant" value="{{ $product->variants->first()?->id ?? '' }}">
-
-                        <div class="d-flex gap-2 align-items-center mb-2">
-                            {{-- Quantity stepper --}}
-                            <div class="input-group" style="width:130px">
-                                <button type="button" class="btn btn-outline-secondary" id="quantity-minus" aria-label="کاهش">−</button>
-                                <input type="number"
-                                       name="quantity"
-                                       id="quantity-input"
-                                       value="1"
-                                       min="1"
-                                       max="{{ max(1, $product->variants->first()?->stock ?? $product->stock) }}"
-                                       class="form-control text-center">
-                                <button type="button" class="btn btn-outline-secondary" id="quantity-plus" aria-label="افزایش">+</button>
-                            </div>
-
-                            <button class="btn btn-primary px-4" id="add-to-cart-button">افزودن به سبد</button>
-                        </div>
-
-                        @error('quantity')
-                            <p class="small text-danger mb-2">{{ $message }}</p>
-                        @enderror
-                        @error('variant')
-                            <p class="small text-danger mb-2">{{ $message }}</p>
-                        @enderror
-                        <p class="small text-danger mb-2 d-none" id="quantity-stock-error"></p>
-                    </form>
-                </div>
+                    @if ($product->category)
+                        <dt>دسته‌بندی</dt><span aria-hidden="true">:</span>
+                        <dd class="mb-0"><a href="{{ route('category.show', $product->category) }}">{{ $product->category->name }}</a></dd>
+                    @endif
+                    @foreach ($attributes as $attribute)
+                        <dt>{{ $attribute->name }}</dt><span aria-hidden="true">:</span>
+                        <dd class="mb-0">
+                            {{ $attribute->values->implode('value', '، ') }}
+                        </dd>
+                    @endforeach
+                    <dt>اشتراک‌گذاری</dt><span aria-hidden="true">:</span>
+                    <dd class="mb-0 d-flex align-items-center gap-3">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" rel="noopener" aria-label="اشتراک در فیس‌بوک">
+                            <span class="fur-share-icon rounded-full"><svg width="11" height="11" viewBox="0 0 320 512" aria-hidden="true"><path fill="currentColor" d="M80 299.3l0 212.7 116 0 0-212.7 86.5 0 18-97.8-104.5 0 0-34.6c0-51.7 20.3-71.5 72.7-71.5 16.3 0 29.4 .4 37 1.2l0-88.7-58.2 0c-57.4 0-91.9 29.9-91.9 91.7l0 42.1-60.1 0z"/></svg></span>
+                        </a>
+                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode(url()->current()) }}" target="_blank" rel="noopener" aria-label="اشتراک در لینکدین">
+                            <span class="fur-share-icon rounded-sm"><svg width="11" height="11" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M100.3 448l-92.9 0 0-299.1 92.9 0 0 299.1zM53.8 108.1C24.1 108.1 0 83.5 0 53.8 0 39.5 5.7 25.9 15.8 15.8s23.8-15.8 38-15.8 27.9 5.7 38 15.8 15.8 23.8 15.8 38c0 29.7-24.1 54.3-53.8 54.3zM447.9 448l-92.7 0 0-145.6c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7l0 148.1-92.8 0 0-299.1 89.1 0 0 40.8 1.3 0c12.4-23.5 42.7-48.1 42.7-48.1z"/></svg></span>
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?url={{ urlencode(url()->current()) }}" target="_blank" rel="noopener" aria-label="اشتراک در توییتر">
+                            <span class="fur-share-icon rounded-full"><svg width="10" height="10" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M459.4 151.7c.3 4.5 .3 9.1 .3 13.6l0 42.1-46.2 0c-3.8-13.7-23.5-44.9-62.2-44.9-35.2 0-63.7 26.9-63.7 61.8 0 13 2.9 24.5 6.9 35.9-51.3-2.7-97.2-27-128.4-64.5-5.4 9.2-8.5 19.8-8.5 31.1 0 21.4 10.8 40.3 27.2 51.3-10-0.3-19.5-3.1-27.7-7.7l0 0.8c0 30 21.3 55 49.6 60.7-5.2 1.4-10.6 2.2-16.3 2.2-4 0-7.8-0.4-11.6-1.1 7.8 24.4 30.6 42.2 57.5 42.7-21.1 16.5-47.6 26.3-76.5 26.3-5 0-9.9-0.3-14.7-0.9 27.2 17.5 59.6 27.7 94.4 27.7 113.2 0 175.1-93.8 175.1-175.1l0-8c12-8.7 22.4-19.6 30.7-32.1-11 4.9-22.9 8.2-35.3 9.6 12.7-7.6 22.4-19.6 27-34-11.9 7-25.1 12.2-39.1 15z"/></svg></span>
+                        </a>
+                    </dd>
+                </dl>
             </div>
         </div>
     </section>
 
+    {{-- Description (template ProductTabs: description block) --}}
+    <section class="border-top" aria-labelledby="description-title">
+        <div class="container-page py-5">
+            <h2 id="description-title" class="text-center fs-4 fw-medium text-black mb-4">توضیحات محصول</h2>
+            <div class="fur-description">{!! $product->description !!}</div>
+        </div>
+    </section>
+
     @if ($related->isNotEmpty())
-        <section class="pb-5">
-            <div class="container">
-                <h2 class="fs-4 fw-bold mb-4">محصولات مرتبط</h2>
-                <div class="row g-3">
+        <section class="border-top" aria-labelledby="related-title">
+            <div class="container-page py-5">
+                <h2 id="related-title" class="text-center fs-3 fw-medium text-black mb-4">محصولات مرتبط</h2>
+                <div class="row g-3 g-sm-4 mx-auto" style="max-width:77.25rem">
                     @foreach ($related as $relatedProduct)
-                        <div class="col-6 col-md-3"><x-storefront.product-card :product="$relatedProduct" /></div>
+                        <div class="col-6 col-lg-3 d-flex"><x-storefront.product-card :product="$relatedProduct" /></div>
                     @endforeach
+                </div>
+                <div class="text-center mt-4">
+                    <a href="{{ $product->category ? route('category.show', $product->category) : route('shop.index') }}" class="btn btn-outline-primary fw-semibold" style="width:15.3125rem">مشاهده همه</a>
                 </div>
             </div>
         </section>
     @endif
 
-    {{-- Comments --}}
-    <section class="pb-5">
-        <div class="container">
+    {{-- Comments (template ProductTabs: reviews block; Livewire component unchanged) --}}
+    <section class="border-top" aria-labelledby="comments-title">
+        <div class="container-page py-5">
+            <h2 id="comments-title" class="fs-4 fw-bold mb-4">نظرات مشتریان</h2>
             <livewire:comments :commentable="$product" />
         </div>
     </section>
@@ -226,7 +313,7 @@
             .product-gallery__image {
                 width: 100%;
                 height: 100%;
-                object-fit: contain;
+                object-fit: cover;
                 transition: transform .25s ease, opacity .15s ease;
                 user-select: none;
                 -webkit-user-drag: none;
@@ -301,17 +388,24 @@
                 padding-bottom: .25rem;
             }
 
+            @media (min-width: 576px) {
+                .product-gallery__thumbs {
+                    overflow: visible;
+                    padding-bottom: 0;
+                }
+            }
+
             .product-gallery__thumb {
                 flex: 0 0 auto;
-                width: 4.5rem;
-                height: 4.5rem;
+                width: 4.75rem;
+                height: 5rem;
                 padding: 0;
-                border: 2px solid transparent;
-                border-radius: .5rem;
+                border: 0;
+                border-radius: .625rem;
                 overflow: hidden;
-                background: #fff;
+                background: var(--fur-highlight, #f9f1e7);
                 opacity: .6;
-                transition: opacity .15s ease, border-color .15s ease;
+                transition: opacity .15s ease, box-shadow .15s ease;
             }
 
             .product-gallery__thumb img {
@@ -331,7 +425,7 @@
             }
 
             .product-gallery__thumb.is-active {
-                border-color: var(--bs-primary);
+                box-shadow: 0 0 0 2px var(--bs-primary);
                 opacity: 1;
             }
         </style>
@@ -636,14 +730,38 @@
                     return;
                 }
 
-                const variants = JSON.parse(variantsData.textContent);
-                const selected = {};
+                const data = JSON.parse(variantsData.textContent);
+                const variants = data.variants;
+                const productSlug = data.productSlug;
+
+                // The option groups in their selector (dimension) order.
+                const optionGroups = Array.from(document.querySelectorAll('#variant-selector [data-option-group]'));
+
+                // Collect the selected option-value slugs in dimension order so the
+                // built slug matches the variant slug stored with the product.
+                function selectedValueSlugs() {
+                    return optionGroups.map(function (group) {
+                        const select = group.querySelector('select[data-option-id]');
+
+                        if (select) {
+                            return select.selectedOptions[0] ? select.selectedOptions[0].dataset.valueSlug : null;
+                        }
+
+                        const selected = group.querySelector('.variant-option.btn-secondary');
+
+                        return selected ? selected.dataset.valueSlug : null;
+                    });
+                }
 
                 function findVariant() {
+                    const slugs = selectedValueSlugs();
+
+                    if (slugs.some(function (slug) { return !slug; })) {
+                        return null;
+                    }
+
                     return variants.find(function (variant) {
-                        return Object.values(selected).every(function (valueId) {
-                            return variant.optionValueIds.includes(valueId);
-                        }) && Object.keys(selected).length === variant.optionValueIds.length;
+                        return variant.slug === slugs.join('-') + '-' + productSlug;
                     }) || null;
                 }
 
@@ -690,21 +808,12 @@
                 }
 
                 document.querySelectorAll('select[data-option-id]').forEach(function (select) {
-                    selected[select.dataset.optionId] = Number(select.value);
-                    select.addEventListener('change', function () {
-                        selected[select.dataset.optionId] = Number(select.value);
-                        render();
-                    });
+                    select.addEventListener('change', render);
                 });
 
                 document.querySelectorAll('.variant-option').forEach(function (button) {
-                    const optionId = button.dataset.optionId;
-
-                    selected[optionId] = selected[optionId] ?? Number(button.dataset.valueId);
-                    button.classList.toggle('btn-secondary', Number(button.dataset.valueId) === selected[optionId]);
-
                     button.addEventListener('click', function () {
-                        selected[optionId] = Number(button.dataset.valueId);
+                        const optionId = button.dataset.optionId;
 
                         document.querySelectorAll('.variant-option[data-option-id="' + optionId + '"]').forEach(function (other) {
                             other.classList.toggle('btn-secondary', other === button);

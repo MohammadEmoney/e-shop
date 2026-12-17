@@ -2,49 +2,58 @@
     $cartCount = app(\App\Services\CartService::class)->count();
     $categories = \App\Models\Category::query()->whereNull('parent_id')->with('children')->orderBy('sort_order')->orderBy('name')->get();
 @endphp
-<header class="border-b border-[#e3e3e0] bg-white">
-    <div class="container d-flex align-items-center justify-content-between py-3 gap-3">
-        <a class="navbar-brand fw-bold fs-4" href="{{ route('home') }}">
-            {{ config('app.name', 'فروشگاه') }}
+<header class="fur-header">
+    <div class="fur-header-inner">
+        <a class="fur-logo" href="{{ route('home') }}" aria-label="{{ config('app.name', 'فروشگاه') }}">
+            <img src="{{ asset('front/src/assets/logo.svg') }}" alt="" width="50" height="32" class="h-8">
+            <span class="fur-logo-name">{{ config('app.name', 'فروشگاه') }}</span>
         </a>
 
-        <nav class="d-none d-lg-flex align-items-center gap-4">
-            <a href="{{ route('shop.index') }}" class="text-dark text-decoration-none">محصولات</a>
-            <a href="{{ route('blog.index') }}" class="text-dark text-decoration-none">مقالات</a>
-            <a href="{{ route('about') }}" class="text-dark text-decoration-none">درباره ما</a>
-            @foreach ($categories->take(3) as $category)
-                <a href="{{ route('category.show', $category) }}" class="text-dark text-decoration-none">{{ $category->name }}</a>
-            @endforeach
+        <nav class="d-none d-lg-block ms-auto" aria-label="اصلی">
+            <ul class="mb-0 d-flex list-unstyled align-items-center gap-4 gap-xl-5 ps-0">
+                <li><a href="{{ route('home') }}" class="fur-nav-link" @class(['fur-nav-active' => request()->routeIs('home')])>خانه</a></li>
+                <li><a href="{{ route('shop.index') }}" class="fur-nav-link" @class(['fur-nav-active' => request()->routeIs('shop.index')])>محصولات</a></li>
+                <li><a href="{{ route('blog.index') }}" class="fur-nav-link" @class(['fur-nav-active' => request()->routeIs('blog.index')])>مقالات</a></li>
+                <li><a href="{{ route('about') }}" class="fur-nav-link" @class(['fur-nav-active' => request()->routeIs('about')])>درباره ما</a></li>
+                @foreach ($categories->take(3) as $category)
+                    <li><a href="{{ route('category.show', $category) }}" class="fur-nav-link">{{ $category->name }}</a></li>
+                @endforeach
+            </ul>
         </nav>
-            <a href="{{ route('login') }}" class="btn btn-sm btn-primary ms-3">ورود / ثبت‌نام</a>
 
-        <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('cart.index') }}" class="position-relative text-dark text-decoration-none" title="سبد خرید">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path d="M21 4H2V6H4.3L7.582 15.025C7.79362 15.6029 8.1773 16.1021 8.68134 16.4552C9.18539 16.8083 9.78556 16.9985 10.401 17H19V15H10.401C9.982 15 9.604 14.735 9.461 14.342L8.973 13H18.246C19.136 13 19.926 12.402 20.169 11.549L21.962 5.275C22.0039 5.12615 22.0109 4.96962 21.9823 4.81763C21.9537 4.66565 21.8904 4.52234 21.7973 4.39889C21.7041 4.27544 21.5837 4.1752 21.4454 4.106C21.3071 4.107 21.1546 4.00053 21 4Z" fill="currentColor"></path>
-                </svg>
+        <div class="d-flex align-items-center gap-4 gap-lg-5 ms-auto ms-lg-0">
+            <a href="{{ route('login') }}" class="fur-icon-link d-none d-sm-grid" aria-label="ورود / ثبت‌نام" title="ورود / ثبت‌نام">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fur-icon"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            </a>
+            <a href="{{ route('search') }}" class="fur-icon-link" aria-label="جستجو" title="جستجو">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="fur-icon"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            </a>
+            <a href="{{ route('cart.index') }}" class="fur-icon-link" aria-label="سبد خرید" title="سبد خرید">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fur-icon"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.47 1.2h7.9a1.5 1.5 0 0 0 1.47-1.2L20 7H6"/></svg>
                 @if ($cartCount > 0)
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">{{ $cartCount }}</span>
+                    <span class="fur-count">{{ $cartCount }}<span class="visually-hidden"> قلم در سبد</span></span>
                 @endif
             </a>
 
-            <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
-                <svg width="24" height="24" viewBox="0 0 16 16"><path d="M14 10.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 .5-.5zm0-3a.5.5 0 0 0-.5-.5h-7a.5.5 0 0 0 0 1h7a.5.5 0 0 0 .5-.5zm0-3a.5.5 0 0 0-.5-.5h-11a.5.5 0 0 0 0 1h11a.5.5 0 0 0 .5-.5z"/></svg>
+            <button class="fur-icon-link d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="گشودن منو">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
         </div>
     </div>
 
     {{-- Mobile menu --}}
-    <div class="offcanvas offcanvas-end d-lg-none" tabindex="-1" id="mobileMenu">
+    <div class="offcanvas offcanvas-end d-lg-none" tabindex="-1" id="mobileMenu" aria-label="منو">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title">منو</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="بستن"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column gap-2">
-            <a href="{{ route('shop.index') }}" class="text-dark text-decoration-none">محصولات</a>
-            <a href="{{ route('blog.index') }}" class="text-dark text-decoration-none">مقالات</a>
-            <a href="{{ route('about') }}" class="text-dark text-decoration-none">درباره ما</a>
-            <a href="{{ route('cart.index') }}" class="text-dark text-decoration-none">سبد خرید</a>
+            <a href="{{ route('home') }}" class="fur-footer-link">خانه</a>
+            <a href="{{ route('shop.index') }}" class="fur-footer-link">محصولات</a>
+            <a href="{{ route('blog.index') }}" class="fur-footer-link">مقالات</a>
+            <a href="{{ route('about') }}" class="fur-footer-link">درباره ما</a>
+            <a href="{{ route('cart.index') }}" class="fur-footer-link">سبد خرید</a>
+            <a href="{{ route('login') }}" class="fur-footer-link">ورود / ثبت‌نام</a>
         </div>
     </div>
 </header>

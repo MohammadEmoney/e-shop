@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "13423c747741ed11e750e7ef6f9a66d2",
+    "content-hash": "0bae2fe19ae252d57defdf1e038f1f53",
     "packages": [
         {
             "name": "brick/math",
@@ -729,6 +729,144 @@
                 }
             ],
             "time": "2025-03-06T22:45:56+00:00"
+        },
+        {
+            "name": "fopost/social-core",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/fopost/fopost-social-core.git",
+                "reference": "624b5985b2649c0015821a62fdcca17187364d74"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/fopost/fopost-social-core/zipball/624b5985b2649c0015821a62fdcca17187364d74",
+                "reference": "624b5985b2649c0015821a62fdcca17187364d74",
+                "shasum": ""
+            },
+            "require": {
+                "ext-curl": "*",
+                "ext-json": "*",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+                "phpunit/phpunit": "^10.0|^11.0",
+                "wp-coding-standards/wpcs": "^3.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Fopost\\Social\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "FoPost",
+                    "homepage": "https://fopost.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Framework-agnostic PHP core for FoPost: content publishing and synchronization engine for social media platforms.",
+            "keywords": [
+                "content-syndication",
+                "facebook",
+                "fopost",
+                "publishing",
+                "social-media",
+                "telegram",
+                "twitter",
+                "x"
+            ],
+            "support": {
+                "issues": "https://github.com/fopost/fopost-social-core/issues",
+                "source": "https://github.com/fopost/fopost-social-core/tree/v1.0.1"
+            },
+            "time": "2026-08-22T15:35:33+00:00"
+        },
+        {
+            "name": "fopost/social-laravel",
+            "version": "dev-master",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/fopost/fopost-social-laravel",
+                "reference": "5d2e0abd35a1b41d12c4463955936585ed414b2d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/fopost/fopost-social-laravel/zipball/5d2e0abd35a1b41d12c4463955936585ed414b2d",
+                "reference": "5d2e0abd35a1b41d12c4463955936585ed414b2d",
+                "shasum": ""
+            },
+            "require": {
+                "fopost/social-core": "^1.0",
+                "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+                "phpunit/phpunit": "^10.0|^11.0|^12.0|^13.0"
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "FopostSocial": "Fopost\\Social\\Laravel\\Facades\\FopostSocial"
+                    },
+                    "providers": [
+                        "Fopost\\Social\\Laravel\\FopostSocialServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fopost\\Social\\Laravel\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ali Hesari",
+                    "email": "ali@alihesari.com",
+                    "homepage": "https://alihesari.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Laravel integration for Fopost — publish content to Telegram, X (Twitter), Facebook, LinkedIn, Instagram, Discord, Slack, Reddit, Pinterest, WhatsApp, and Tumblr from your Laravel application.",
+            "homepage": "https://github.com/alihesari/fopost-social-laravel",
+            "keywords": [
+                "content-syndication",
+                "discord",
+                "facebook",
+                "fopost",
+                "instagram",
+                "laravel",
+                "linkedin",
+                "pinterest",
+                "publishing",
+                "reddit",
+                "slack",
+                "social-media",
+                "telegram",
+                "tumblr",
+                "twitter",
+                "whatsapp",
+                "x"
+            ],
+            "support": {
+                "issues": "https://github.com/alihesari/fopost-social-laravel/issues",
+                "source": "https://github.com/alihesari/fopost-social-laravel"
+            },
+            "time": "2026-09-19T21:46:40+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -11437,7 +11575,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "fopost/social-laravel": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
