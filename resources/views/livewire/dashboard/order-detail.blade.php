@@ -39,9 +39,23 @@
             </div>
         </div>
 
-        <div class="border rounded-3 bg-white p-4 mt-3 d-flex justify-content-between align-items-center">
-            <span class="fw-bold">جمع کل</span>
-            <span class="fs-5 fw-bold">{{ number_format($order->total) }} تومان</span>
+        <div class="border rounded-3 bg-white p-4 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-[#706f6c]">جمع کالاها</span>
+                <span>{{ number_format($order->subtotal) }} تومان</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-[#706f6c]">هزینه ارسال</span>
+                @if ((int) $order->shipping_cost === 0)
+                    <span class="text-success fw-semibold">رایگان</span>
+                @else
+                    <span>{{ number_format($order->shipping_cost) }} تومان</span>
+                @endif
+            </div>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                <span class="fw-bold">جمع کل</span>
+                <span class="fs-5 fw-bold">{{ number_format($order->total) }} تومان</span>
+            </div>
         </div>
     </div>
 </section>

@@ -131,7 +131,11 @@
             </div>
             <div class="d-flex justify-content-between mb-3">
                 <span class="text-[#706f6c]">هزینه ارسال</span>
-                <span>{{ number_format($shipping) }} تومان</span>
+                @if ((int) $shipping === 0)
+                    <span class="text-success fw-semibold">رایگان</span>
+                @else
+                    <span>{{ number_format($shipping) }} تومان</span>
+                @endif
             </div>
             <div class="d-flex justify-content-between border-top pt-3 mb-4">
                 <span class="fw-bold">مبلغ قابل پرداخت</span>

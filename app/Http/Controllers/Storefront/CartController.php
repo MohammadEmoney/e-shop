@@ -20,6 +20,8 @@ class CartController extends Controller
         return view('storefront.cart', [
             'cart' => $cart,
             'total' => $this->carts->total(),
+            'shipping' => $this->carts->shippingCost(),
+            'freeShippingThreshold' => $this->carts->freeShippingThreshold(),
         ])->with('title', 'سبد خرید');
     }
 

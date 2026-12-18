@@ -7,7 +7,6 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\CartService;
 use App\Services\PaymentManager;
-use App\Services\SettingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -84,7 +83,7 @@ class Checkout extends Component
         $this->reset('province', 'city', 'addressLine', 'postalCode', 'addressPhone');
     }
 
-    public function placeOrder(CartService $carts, PaymentManager $payments, SettingService $settings): mixed
+    public function placeOrder(CartService $carts, PaymentManager $payments): mixed
     {
         $user = auth('web')->user();
         if (! $user) {
@@ -112,7 +111,7 @@ class Checkout extends Component
         $subtotal = (int) $cart->items->sum(
             fn (CartItem $item) => $item->quantity * $item->unit_price,
         );
-        $shipping = (int) $settings->get('shipping_cost', '45000');
+        $shipping = $carts->shippingCost();
 
         $order = DB::transaction(function () use ($cart, $user, $address, $subtotal, $shipping) {
             $order = Order::create([
@@ -151,12 +150,13 @@ class Checkout extends Component
     public function render(): View
     {
         $user = auth('web')->user();
-        $cart = app(CartService::class)->cart()->load(['items.product', 'items.variant']);
+        $carts = app(CartService::class);
+        $cart = $carts->cart()->load(['items.product', 'items.variant']);
 
         $subtotal = (int) $cart->items->sum(
             fn (CartItem $item) => $item->quantity * $item->unit_price,
         );
-        $shipping = (int) app(SettingService::class)->get('shipping_cost', '45000');
+        $shipping = $carts->shippingCost();
 
         return view('livewire.checkout', [
             'cart' => $cart,

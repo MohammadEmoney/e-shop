@@ -69,6 +69,39 @@ class CartService
     }
 
     /**
+     * The free-shipping threshold in Toman, or 0 when the feature is disabled.
+     */
+    public function freeShippingThreshold(): int
+    {
+        return (int) (app(SettingService::class)->get('free_shipping_threshold') ?? 0);
+    }
+
+    /**
+     * Whether the current cart qualifies for free shipping.
+     */
+    public function shippingIsFree(): bool
+    {
+        $threshold = $this->freeShippingThreshold();
+
+        return $threshold > 0 && $this->total() >= $threshold;
+    }
+
+    /**
+     * The shipping cost in Toman for the current cart.
+     *
+     * Returns 0 when the cart total reaches the free-shipping threshold,
+     * otherwise the configured base shipping cost.
+     */
+    public function shippingCost(): int
+    {
+        if ($this->shippingIsFree()) {
+            return 0;
+        }
+
+        return (int) (app(SettingService::class)->get('shipping_cost', '45000'));
+    }
+
+    /**
      * Guest cart identifier held in the session.
      */
     protected function sessionId(): string

@@ -4,6 +4,7 @@ use App\Livewire\Checkout;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\PaymentManager;
@@ -64,6 +65,132 @@ it('places an order with the selected address and payment method', function () {
         ->and($order->shipping_address['address_line'])->toBe($address->address_line)
         ->and($order->items)->toHaveCount(1)
         ->and(app(CartService::class)->cart()->items)->toHaveCount(0);
+});
+
+it('charges no shipping when the cart total reaches the free-shipping threshold', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Setting::create([
+        'key' => 'free_shipping_threshold',
+        'value' => '100000',
+        'group' => 'shipping',
+    ]);
+
+    $address = Address::factory()->for($user)->create(['is_default' => true]);
+    app(CartService::class)->add(Product::factory()->create(['price' => 100000]), null, 2);
+
+    Livewire::test(Checkout::class)
+        ->set('addressId', $address->id)
+        ->set('paymentMethod', 'cod')
+        ->call('placeOrder')
+        ->assertRedirect(route('order.success'));
+
+    $order = Order::query()->firstOrFail();
+
+    expect($order->subtotal)->toBe(200000)
+        ->and($order->shipping_cost)->toBe(0)
+        ->and($order->total)->toBe(200000);
+});
+
+it('charges shipping below the free-shipping threshold', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Setting::create([
+        'key' => 'free_shipping_threshold',
+        'value' => '500000',
+        'group' => 'shipping',
+    ]);
+
+    $address = Address::factory()->for($user)->create(['is_default' => true]);
+    app(CartService::class)->add(Product::factory()->create(['price' => 100000]), null, 2);
+
+    Livewire::test(Checkout::class)
+        ->set('addressId', $address->id)
+        ->set('paymentMethod', 'cod')
+        ->call('placeOrder');
+
+    $order = Order::query()->firstOrFail();
+
+    expect($order->shipping_cost)->toBe(45000)
+        ->and($order->total)->toBe(245000);
+});
+
+it('treats a zero threshold as free shipping disabled', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Setting::create([
+        'key' => 'free_shipping_threshold',
+        'value' => '0',
+        'group' => 'shipping',
+    ]);
+
+    $address = Address::factory()->for($user)->create(['is_default' => true]);
+    app(CartService::class)->add(Product::factory()->create(['price' => 1000000]));
+
+    Livewire::test(Checkout::class)
+        ->set('addressId', $address->id)
+        ->set('paymentMethod', 'cod')
+        ->call('placeOrder');
+
+    $order = Order::query()->firstOrFail();
+
+    expect($order->shipping_cost)->toBe(45000);
+});
+
+it('renders the free-shipping progress indicator on the cart page', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Setting::create([
+        'key' => 'free_shipping_threshold',
+        'value' => '100000',
+        'group' => 'shipping',
+    ]);
+
+    app(CartService::class)->add(Product::factory()->create(['price' => 60000]), null, 1);
+
+    $this->get(route('cart.index'))
+        ->assertOk()
+        ->assertSee('ارسال رایگان')
+        ->assertSee('سفارش بالای 100,000 تومان')
+        ->assertSee('فقط 40,000 تومان تا ارسال رایگان');
+});
+
+it('renders the unlocked state when the cart reaches the free-shipping threshold', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Setting::create([
+        'key' => 'free_shipping_threshold',
+        'value' => '100000',
+        'group' => 'shipping',
+    ]);
+
+    app(CartService::class)->add(Product::factory()->create(['price' => 100000]), null, 2);
+
+    $this->get(route('cart.index'))
+        ->assertOk()
+        ->assertSee('ارسال رایگان فعال شد');
+});
+
+it('hides the free-shipping progress indicator when the threshold is disabled', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Setting::create([
+        'key' => 'free_shipping_threshold',
+        'value' => '0',
+        'group' => 'shipping',
+    ]);
+
+    app(CartService::class)->add(Product::factory()->create(['price' => 60000]), null, 1);
+
+    $this->get(route('cart.index'))
+        ->assertOk()
+        ->assertDontSee('ارسال رایگان');
 });
 
 it('rejects an address owned by another customer', function () {

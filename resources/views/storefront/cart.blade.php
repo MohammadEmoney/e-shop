@@ -2,6 +2,10 @@
     <section class="py-5">
         <div class="container">
             <h1 class="fs-3 fw-bold mb-4">سبد خرید</h1>
+
+            {{-- Mobile-only free-shipping progress indicator. --}}
+            <x-free-shipping-progress :subtotal="$total" :threshold="$freeShippingThreshold" />
+
             @if ($cart->items->isEmpty())
                 <p class="text-[#706f6c]">سبد خرید شما خالی است.</p>
                 <a href="{{ route('shop.index') }}" class="btn btn-primary">مشاهده محصولات</a>

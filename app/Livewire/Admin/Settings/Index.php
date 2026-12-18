@@ -20,6 +20,11 @@ class Index extends Component
 
     public string $address = '';
 
+    // Financials
+    public string $free_shipping_threshold = '0';
+
+    public string $shipping_cost = '';
+
     public function mount(): void
     {
         $this->authorizeAdmin('settings.view');
@@ -28,6 +33,8 @@ class Index extends Component
         $this->contact_phone = Setting::where('key', 'contact_phone')->value('value') ?? '';
         $this->contact_email = Setting::where('key', 'contact_email')->value('value') ?? '';
         $this->address = Setting::where('key', 'address')->value('value') ?? '';
+        $this->free_shipping_threshold = Setting::where('key', 'free_shipping_threshold')->value('value') ?? '0';
+        $this->shipping_cost = Setting::where('key', 'shipping_cost')->value('value') ?? '';
     }
 
     public function authorizeAdmin(string $permission): void
@@ -46,19 +53,23 @@ class Index extends Component
             'contact_phone' => ['nullable', 'string', 'max:255'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string'],
+            'free_shipping_threshold' => ['nullable', 'integer', 'min:0'],
+            'shipping_cost' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $this->setSetting('site_name', $data['site_name']);
         $this->setSetting('contact_phone', $data['contact_phone']);
         $this->setSetting('contact_email', $data['contact_email']);
         $this->setSetting('address', $data['address']);
+        $this->setSetting('free_shipping_threshold', $data['free_shipping_threshold'] ?: '0');
+        $this->setSetting('shipping_cost', $data['shipping_cost'] ?: null, 'shipping');
 
         session()->flash('status', 'تنظیمات ذخیره شد.');
     }
 
-    protected function setSetting(string $key, ?string $value): void
+    protected function setSetting(string $key, ?string $value, string $group = 'general'): void
     {
-        Setting::updateOrCreate(['key' => $key], ['value' => $value, 'group' => 'general']);
+        Setting::updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group]);
     }
 
     public function render(): string

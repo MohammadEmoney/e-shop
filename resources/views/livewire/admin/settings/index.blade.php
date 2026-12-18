@@ -40,6 +40,31 @@
             @error('address') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
         </div>
 
+        {{-- Financials --}}
+        <div class="mt-8 border-t border-stroke pt-6">
+            <h3 class="text-base font-semibold text-dark mb-1">مالی</h3>
+            <p class="mb-4 text-sm text-[#64748B]">تنظیمات ارسال و قیمت‌گذاری</p>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <label class="mb-2.5 block text-sm font-medium text-dark">هزینه ارسال (تومان)</label>
+                    <input type="number" min="0" step="1000" wire:model="shipping_cost"
+                           class="w-full rounded-lg border border-form-stroke bg-white px-5 py-3 text-sm outline-none focus:border-primary">
+                    @error('shipping_cost') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="mb-2.5 block text-sm font-medium text-dark">حداقل مبلغ برای ارسال رایگان (تومان)</label>
+                    <input type="number" min="0" step="1000" wire:model="free_shipping_threshold"
+                           class="w-full rounded-lg border border-form-stroke bg-white px-5 py-3 text-sm outline-none focus:border-primary">
+                    <p class="mt-1 text-xs text-[#64748B]">
+                        اگر مجموع سفارش از این مبلغ بیشتر شود، هزینه ارسال رایگان است. مقدار ۰ یعنی غیرفعال.
+                    </p>
+                    @error('free_shipping_threshold') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </div>
+
         <div class="mt-6 flex justify-end gap-3">
             <button type="submit"
                     class="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white hover:bg-primary-dark">

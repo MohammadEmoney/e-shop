@@ -39,6 +39,9 @@
 
     @include('storefront.partials.footer')
 
+    {{-- Sticky bottom navigation (mobile only) --}}
+    <x-mobile-bottom-nav />
+
     {{-- Scripts --}}
     <script src="{{ asset('libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('front/js/storefront.js') }}"></script>

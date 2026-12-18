@@ -19,3 +19,30 @@
 
   elements.forEach(function (element) { observer.observe(element); });
 })();
+
+// Sticky bottom navigation: mobile search overlay + links bottom sheet.
+(function () {
+  var searchOverlay = document.getElementById('furSearchOverlay');
+  var searchNavBtn = document.querySelector(
+    '.fur-bottom-nav-action[data-bs-target="#furSearchOverlay"]'
+  );
+
+  if (searchOverlay && searchNavBtn) {
+    // Auto-focus the search input whenever the full-screen overlay opens.
+    searchOverlay.addEventListener('shown.bs.offcanvas', function () {
+      var input = searchOverlay.querySelector('.fur-search-input');
+      if (input) {
+        // Defer a frame so Bootstrap's opening transition doesn't steal focus.
+        window.requestAnimationFrame(function () { input.focus(); });
+      }
+    });
+
+    // Mark the Search item active only while its overlay is open.
+    searchOverlay.addEventListener('shown.bs.offcanvas', function () {
+      searchNavBtn.classList.add('active');
+    });
+    searchOverlay.addEventListener('hidden.bs.offcanvas', function () {
+      searchNavBtn.classList.remove('active');
+    });
+  }
+})();
