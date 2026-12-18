@@ -51,7 +51,10 @@ class Login extends Component
             ?? User::create(['phone' => $this->phone, 'phone_verified_at' => now()]);
 
         auth('web')->login($user);
-        $this->redirectRoute('dashboard');
+
+        // Resume the page the user was headed to (e.g. checkout), falling
+        // back to the dashboard when there is no intended URL.
+        $this->redirect()->intended(route('dashboard'));
     }
 
     public function loginWithPassword(): void
@@ -70,7 +73,10 @@ class Login extends Component
         }
 
         auth('web')->login($user);
-        $this->redirectRoute('dashboard');
+
+        // Resume the page the user was headed to (e.g. checkout), falling
+        // back to the dashboard when there is no intended URL.
+        $this->redirect()->intended(route('dashboard'));
     }
 
     public function render(): string

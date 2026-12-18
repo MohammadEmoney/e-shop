@@ -38,7 +38,7 @@ class Checkout extends Component
 
         // Require login to check out.
         if (! $user) {
-            $this->redirectRoute('login');
+            $this->requireAuth();
 
             return;
         }
@@ -52,11 +52,21 @@ class Checkout extends Component
         }
     }
 
+    /**
+     * Redirect a guest to login, remembering checkout as the intended page
+     * so they are sent back here after authenticating.
+     */
+    protected function requireAuth(): void
+    {
+        session(['url.intended' => route('checkout')]);
+        $this->redirectRoute('login');
+    }
+
     public function addAddress(): void
     {
         $user = auth('web')->user();
         if (! $user) {
-            $this->redirectRoute('login');
+            $this->requireAuth();
 
             return;
         }
@@ -87,7 +97,7 @@ class Checkout extends Component
     {
         $user = auth('web')->user();
         if (! $user) {
-            $this->redirectRoute('login');
+            $this->requireAuth();
 
             return null;
         }
