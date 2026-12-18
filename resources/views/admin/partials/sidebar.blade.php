@@ -22,6 +22,7 @@
                 ['route' => 'admin.attributes', 'label' => 'ویژگی‌ها', 'perm' => 'attributes.view', 'pattern' => 'admin.attributes*'],
                 ['route' => 'admin.options', 'label' => 'آپشن‌ها', 'perm' => 'options.view', 'pattern' => 'admin.options*'],
                 ['route' => 'admin.orders', 'label' => 'سفارش‌ها', 'perm' => 'orders.view', 'pattern' => 'admin.orders*'],
+                ['route' => 'admin.discounts', 'label' => 'تخفیف‌ها', 'perm' => 'discounts.view', 'pattern' => 'admin.discounts*'],
                 ['route' => 'admin.blogs', 'label' => 'مقالات', 'perm' => 'blogs.view', 'pattern' => 'admin.blogs*'],
                 ['route' => 'admin.admins', 'label' => 'مدیران', 'perm' => 'admins.view', 'pattern' => 'admin.admins*'],
                 ['route' => 'admin.users', 'label' => 'کاربران', 'perm' => 'users.view', 'pattern' => 'admin.users*'],

@@ -9,6 +9,8 @@ use App\Livewire\Admin\Blogs\Index as BlogIndex;
 use App\Livewire\Admin\Categories\Form as CategoryForm;
 use App\Livewire\Admin\Categories\Index as CategoryIndex;
 use App\Livewire\Admin\Dashboard;
+use App\Livewire\Admin\Discounts\Form as DiscountForm;
+use App\Livewire\Admin\Discounts\Index as DiscountIndex;
 use App\Livewire\Admin\Login;
 use App\Livewire\Admin\Options\Form as OptionForm;
 use App\Livewire\Admin\Options\Index as OptionIndex;
@@ -134,6 +136,17 @@ Route::prefix('admin')
         Route::get('blogs/{blog}/edit', BlogForm::class)
             ->middleware('permission:blogs.edit,admin')
             ->name('blogs.edit');
+
+        // Discounts (discount codes)
+        Route::get('discounts', DiscountIndex::class)
+            ->middleware('permission:discounts.view,admin')
+            ->name('discounts');
+        Route::get('discounts/create', DiscountForm::class)
+            ->middleware('permission:discounts.create,admin')
+            ->name('discounts.create');
+        Route::get('discounts/{discount}/edit', DiscountForm::class)
+            ->middleware('permission:discounts.edit,admin')
+            ->name('discounts.edit');
 
         // Settings
         Route::get('settings', SettingIndex::class)
